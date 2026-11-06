@@ -55,9 +55,10 @@ export default function SitemapPage() {
         <section>
           <h2 className="text-xl font-semibold">Site</h2>
           <ul className="mt-3 space-y-2">
-            {[["Home", "/"], ["Resources", "/resources"], ["Model Comparison", "/model-comparison"], ["About", "/about"]].map(([label, href]) => (
+            {[["Home", "/"], ["Resources", "/resources"], ["Model Comparison", "/model-comparison"], ["About", "/about"], ["Contact", "/contact"]].map(([label, href]) => (
               <li key={href}><Link className="text-muted-foreground hover:text-foreground" href={href}>{label}</Link></li>
             ))}
+            <li><a className="text-muted-foreground hover:text-foreground" href="/llms.txt">llms.txt (for AI agents)</a></li>
           </ul>
         </section>
       </div>

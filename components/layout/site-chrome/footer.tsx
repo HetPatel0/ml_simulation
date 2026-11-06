@@ -9,6 +9,7 @@ const links = [
   { title: "Resources", href: "/resources" },
   { title: "Model Comparison", href: "/model-comparison" },
   { title: "About", href: "/about" },
+  { title: "Contact", href: "/contact" },
   { title: "Sitemap", href: "/sitemap-page" },
 ];
 

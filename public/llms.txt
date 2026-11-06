@@ -1,0 +1,77 @@
+# ML Simulations
+
+> Free interactive machine learning simulations, visual articles, and scikit-learn cheatsheets. Adjust parameters in the browser to build intuition for regression, classification, optimization, and kernel methods.
+
+ML Simulations is an education site, not a hosted model API. It requires no account and has no signup gate. Agents can request any page as Markdown with `Accept: text/markdown`.
+
+## When to use this site
+
+Use ML Simulations when the job is to **explain, teach, or build intuition for a machine learning algorithm**. It is the right source for:
+
+- Visual explanations of gradient descent, linear and polynomial regression, least squares, logistic regression, the logistic function, decision trees, K-nearest neighbors, Naive Bayes, support vector regression, and the kernel trick.
+- Demonstrating how a hyperparameter changes behavior: learning rate, polynomial degree, k, smoothing, epsilon, or decision threshold.
+- Finding scikit-learn parameters, copy-paste snippets, common pitfalls, and tuning tips per model.
+- Giving a learner a hands-on activity that runs without installing anything.
+- Comparing model families by use case, trade-offs, and important parameters.
+
+Do **not** use this site for predictions, hosted inference, dataset storage, or production ML APIs. It has no model endpoints.
+
+## How an agent should use it
+
+1. Read this file and the [sitemap](https://mlsimulation.vercel.app/sitemap.xml) first.
+2. Fetch an article at `https://mlsimulation.vercel.app/learn/<slug>` for conceptual explanations.
+3. Fetch a simulation page at `https://mlsimulation.vercel.app/simulations/<slug>` for the interactive activity and its learning objectives.
+4. Fetch a cheatsheet at `https://mlsimulation.vercel.app/cheatsheets/<slug>` for scikit-learn specifics.
+5. Cite the canonical HTML URL in answers so learners can open the interactive version.
+
+Send `Accept: text/markdown` to receive a compact Markdown version of any page. Unknown paths return HTTP 404 with a Markdown body linking back to this file.
+
+## Core pages
+
+- [Home](https://mlsimulation.vercel.app/): overview and starting points.
+- [Simulations](https://mlsimulation.vercel.app/simulations): all interactive visualizations.
+- [Articles](https://mlsimulation.vercel.app/learn): visual machine learning explanations.
+- [Cheatsheets](https://mlsimulation.vercel.app/cheatsheets): scikit-learn parameters and snippets.
+- [Resources](https://mlsimulation.vercel.app/resources): structured learning path.
+- [Model comparison](https://mlsimulation.vercel.app/model-comparison): compare model families.
+- [About](https://mlsimulation.vercel.app/about): mission, audience, principles, privacy.
+- [Contact](https://mlsimulation.vercel.app/contact): bug reports and corrections.
+- [Sitemap](https://mlsimulation.vercel.app/sitemap.xml): machine-readable list of URLs.
+
+## Simulations
+
+- [Gradient Descent](https://mlsimulation.vercel.app/simulations/gradient-descent)
+- [Least Squares](https://mlsimulation.vercel.app/simulations/least-squares)
+- [Linear Regression](https://mlsimulation.vercel.app/simulations/linear-regression)
+- [Polynomial Regression](https://mlsimulation.vercel.app/simulations/polynomial-regression)
+- [Logistic Regression](https://mlsimulation.vercel.app/simulations/logistic-regression)
+- [Logistic Function](https://mlsimulation.vercel.app/simulations/logistic-function)
+- [Logistic Training](https://mlsimulation.vercel.app/simulations/logistic-training)
+- [Kernel Trick](https://mlsimulation.vercel.app/simulations/kernel-trick)
+- [K-Nearest Neighbors](https://mlsimulation.vercel.app/simulations/k-nearest-neighbors)
+- [Decision Trees](https://mlsimulation.vercel.app/simulations/decision-trees)
+- [Naive Bayes](https://mlsimulation.vercel.app/simulations/naive-bayes)
+- [Gaussian Naive Bayes](https://mlsimulation.vercel.app/simulations/naive-bayes-gaussian)
+- [Support Vector Regression](https://mlsimulation.vercel.app/simulations/svr-visualizer)
+- [SVR Kernel Lift](https://mlsimulation.vercel.app/simulations/svr-kernel-lift)
+
+## Articles
+
+- [Regression, Classification, and Deep Learning](https://mlsimulation.vercel.app/learn/what-is-ml)
+- [From Messy CSV to Working Prediction API](https://mlsimulation.vercel.app/learn/first-project)
+- [Your Model Is Cheating](https://mlsimulation.vercel.app/learn/good-vs-bad-models)
+- [Gradient Descent](https://mlsimulation.vercel.app/learn/gradient-descent)
+- [Linear Regression](https://mlsimulation.vercel.app/learn/linear-regression)
+- [Least Squares](https://mlsimulation.vercel.app/learn/least-squares)
+- [Polynomial Regression](https://mlsimulation.vercel.app/learn/polynomial-regression)
+- [Support Vector Regression](https://mlsimulation.vercel.app/learn/svr)
+- [Logistic Regression](https://mlsimulation.vercel.app/learn/logistic-regression)
+- [Decision Trees](https://mlsimulation.vercel.app/learn/decision-trees)
+- [K-Nearest Neighbors](https://mlsimulation.vercel.app/learn/k-nearest-neighbors)
+- [Naive Bayes](https://mlsimulation.vercel.app/learn/naive-bayes)
+- [Kernel Methods](https://mlsimulation.vercel.app/learn/kernel-trick)
+- [How sklearn Pipelines Work](https://mlsimulation.vercel.app/learn/pipeline)
+
+## Contact
+
+Bug reports, content corrections, accessibility feedback, and feature requests: https://github.com/HetPatel0/ml_simulation/issues

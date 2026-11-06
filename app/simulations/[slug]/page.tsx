@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { simulationMetadata, siteConfig } from "@/lib/metadata";
 import { ServerRetryBoundary } from "@/components/feedback/server-retry-boundary";
+import { SimulationAbout } from "@/components/simulations/simulation-about";
 import SimulationClient from "./simulation-client";
 
 const validSlugs = Object.keys(simulationMetadata);
@@ -49,11 +50,15 @@ export default async function SimulationPage({ params }: Props) {
     notFound();
   }
 
+  const meta = simulationMetadata[slug];
+
   return (
     <div className="min-h-screen">
+      <h1 className="sr-only">{meta.title} — interactive machine learning simulation</h1>
       <ServerRetryBoundary title="This simulation failed to load.">
         <SimulationClient slug={slug} />
       </ServerRetryBoundary>
+      <SimulationAbout slug={slug} />
     </div>
   );
 }

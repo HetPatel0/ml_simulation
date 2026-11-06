@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "test:agent": "node scripts/verify-agent-readiness.mjs",
     "audio:resources": "node scripts/generate-resource-audio.mjs",
     "audio:list": "node scripts/generate-article-audio.mjs --list",
     "audio:gen": "node scripts/generate-article-audio.mjs --slug",

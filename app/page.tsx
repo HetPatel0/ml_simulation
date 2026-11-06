@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HeroSection } from "@/components/hero/HeroSection";
 import { StatsSection } from "@/components/hero/StatsSection";
 import { ApproachSection } from "@/components/hero/ApproachSection";
+import { LearnMoreSection } from "@/components/hero/LearnMoreSection";
 import { FeaturedSection } from "@/components/hero/FeaturedSection";
 import { NewsletterCTA } from "@/components/newsletter/newsletter-cta";
 import { CTASection } from "@/components/hero/CTASection";
@@ -21,6 +22,7 @@ export default function Home() {
       <HeroSection />
       <StatsSection />
       <ApproachSection />
+      <LearnMoreSection />
       <FeaturedSection />
       <NewsletterCTA />
       <CTASection />

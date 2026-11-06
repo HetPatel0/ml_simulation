@@ -97,6 +97,37 @@ export default function RootLayout({
         name: siteConfig.name,
         url: siteConfig.url,
         logo: `${siteConfig.url}/logo.png`,
+        description: siteConfig.description,
+        contactPoint: [
+          {
+            "@type": "ContactPoint",
+            contactType: "customer support",
+            url: `${siteConfig.url}/contact`,
+            availableLanguage: ["English"],
+          },
+        ],
+        address: {
+          "@type": "PostalAddress",
+          addressCountry: "IN",
+        },
+        sameAs: [
+          "https://github.com/HetPatel0/ml_simulation",
+          "https://x.com/Het1501",
+          "https://www.linkedin.com/in/het-bhuva-b1330b332/",
+        ],
+        knowsAbout: [
+          "machine learning simulations",
+          "interactive machine learning",
+          "gradient descent",
+          "linear regression",
+          "logistic regression",
+          "decision trees",
+          "naive bayes",
+          "support vector regression",
+          "kernel methods",
+        ],
+        keywords:
+          "machine learning simulations, interactive machine learning, ML education, gradient descent visualization",
       },
       {
         "@type": "WebSite",
