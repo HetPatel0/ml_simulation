@@ -3,10 +3,23 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowDownUp, ArrowRight, Check, ExternalLink, Info, Link2, Plus, Search, X } from "lucide-react";
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+} from "@ui-sdk/react/dialog";
+import { Input, InputClear, InputGroup } from "@ui-sdk/react/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@ui-sdk/react/select";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { averageScores, familyProfilesById, getModelScores, getModelSpeedTip, type ModelScores, type ModelSpec } from "@/lib/model-comparison";
 
@@ -370,32 +383,25 @@ function WinnerBadge({ label, score, why, tied }: { label: string; score: number
 }
 
 function MobileInsightSheet({ insight, onClose }: { insight: MobileInsight; onClose: () => void }) {
-  const closeRef = React.useRef<HTMLButtonElement>(null);
-
-  React.useEffect(() => {
-    closeRef.current?.focus();
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("keydown", handleKey);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [onClose]);
-
   return (
-    <div className="fixed inset-0 z-50 flex items-end bg-black/50" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="mobile-insight-title" className="max-h-[80vh] w-full overflow-y-auto rounded-t-3xl border border-border bg-background p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}>
-        <div className="flex items-start justify-between gap-3">
-          <h2 id="mobile-insight-title" className="text-base font-semibold">{insight.title}</h2>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close details" className="cursor-pointer rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"><X size={18} /></button>
-        </div>
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+    >
+      <DialogBackdrop className="fixed inset-0 z-100 size-full bg-black/50" />
+      <DialogContent
+        initialFocus="#mobile-insight-close"
+        className="fixed inset-x-0 bottom-0 top-auto z-100 m-0 w-full max-w-none max-h-[80vh] overflow-y-auto rounded-t-3xl border border-border bg-background p-5 shadow-2xl outline-none"
+      >
+        <DialogTitle className="pr-8 text-base font-semibold">{insight.title}</DialogTitle>
         <div className="mt-3 text-sm leading-6 text-muted-foreground">{insight.body}</div>
-      </div>
-    </div>
+        <DialogClose id="mobile-insight-close" aria-label="Close details" className="absolute right-4 top-4 cursor-pointer rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
+          <X size={18} />
+        </DialogClose>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -590,11 +596,13 @@ export function ModelComparisonBrowser({ models }: Props) {
         </div>
 
         <div className="relative">
-          <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search models, families, or try “text”, “nonlinear”, “small data”…" aria-label="Search models and families to compare" className="h-11 rounded-full pl-10 pr-10" />
-          {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"><X size={16} /></button>
-          )}
+          <InputGroup className="relative block w-full">
+            <Search size={17} className="pointer-events-none absolute left-3 top-1/2 z-1 -translate-y-1/2 text-muted-foreground" />
+            <Input value={query} onValueChange={setQuery} placeholder="Search models, families, or try “text”, “nonlinear”, “small data”…" aria-label="Search models and families to compare" className="h-11 w-full rounded-full pl-10 pr-10" />
+            <InputClear aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground">
+              <X size={16} />
+            </InputClear>
+          </InputGroup>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -720,7 +728,28 @@ export function ModelComparisonBrowser({ models }: Props) {
               );
             })}
           </div>
-          {!filteredModels.length && <p className="px-3 py-6 text-center text-sm text-muted-foreground">{query ? `No models match “${query}”.` : "No models available."}</p>}
+          {!filteredModels.length && (
+            <div className="flex flex-col items-center gap-2 px-3 py-10 text-center">
+              <span className="text-4xl" aria-hidden="true">
+                {query ? "🔍" : "📭"}
+              </span>
+              <p className="text-sm font-medium text-foreground">
+                {query ? `No models match “${query}”` : "No models available"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {query ? "Try a model family, a task, or a shorter term." : "Check back soon."}
+              </p>
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="mt-1 cursor-pointer rounded-full border border-border/70 px-3 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary"
+                >
+                  Clear search
+                </button>
+              ) : null}
+            </div>
+          )}
         </div>
       </section>
 
@@ -952,35 +981,35 @@ export function ModelComparisonBrowser({ models }: Props) {
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <div className="space-y-1">
-            <Label htmlFor="rec-task" className="text-xs font-medium text-muted-foreground">Task</Label>
-            <Select value={recTask} onValueChange={(value) => setRecTask(value as RecTask)}>
-              <SelectTrigger id="rec-task" className="w-full rounded-full">
+            <Select value={recTask} onValueChange={(value) => setRecTask(value as RecTask)} items={recTaskOptions}>
+              <SelectLabel className="text-xs font-medium text-muted-foreground">Task</SelectLabel>
+              <SelectTrigger className="flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-input bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="rounded-2xl">
-                {recTaskOptions.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
+              <SelectContent className="z-100 max-h-72 overflow-y-auto rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-md">
+                {recTaskOptions.map((option) => <SelectItem key={option} value={option} className="cursor-pointer rounded-md px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-accent">{option}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1">
-            <Label htmlFor="rec-size" className="text-xs font-medium text-muted-foreground">Data size</Label>
-            <Select value={recSize} onValueChange={(value) => setRecSize(value as RecSize)}>
-              <SelectTrigger id="rec-size" className="w-full rounded-full">
+            <Select value={recSize} onValueChange={(value) => setRecSize(value as RecSize)} items={recSizeOptions}>
+              <SelectLabel className="text-xs font-medium text-muted-foreground">Data size</SelectLabel>
+              <SelectTrigger className="flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-input bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="rounded-2xl">
-                {recSizeOptions.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
+              <SelectContent className="z-100 max-h-72 overflow-y-auto rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-md">
+                {recSizeOptions.map((option) => <SelectItem key={option} value={option} className="cursor-pointer rounded-md px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-accent">{option}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1">
-            <Label htmlFor="rec-priority" className="text-xs font-medium text-muted-foreground">Priority</Label>
-            <Select value={recPriority} onValueChange={(value) => setRecPriority(value as RecPriority)}>
-              <SelectTrigger id="rec-priority" className="w-full rounded-full">
+            <Select value={recPriority} onValueChange={(value) => setRecPriority(value as RecPriority)} items={recPriorityOptions}>
+              <SelectLabel className="text-xs font-medium text-muted-foreground">Priority</SelectLabel>
+              <SelectTrigger className="flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-full border border-input bg-transparent px-3 py-2 text-sm whitespace-nowrap shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="rounded-2xl">
-                {recPriorityOptions.map((option) => <SelectItem key={option} value={option}>{option}</SelectItem>)}
+              <SelectContent className="z-100 max-h-72 overflow-y-auto rounded-2xl border border-border bg-popover p-1 text-popover-foreground shadow-md">
+                {recPriorityOptions.map((option) => <SelectItem key={option} value={option} className="cursor-pointer rounded-md px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-accent">{option}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

@@ -8,9 +8,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Input } from "@/components/ui/input";
+import { Input, InputClear, InputGroup } from "@ui-sdk/react/input";
 import { Button } from "@/components/ui/button";
-import { Search, X, SearchX } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { LearningCard } from "@/components/cards/learning-card";
 import { QuickTags } from "@/components/listings/quick-tags";
 import { useSearchShortcut } from "@/lib/hooks/use-search-shortcut";
@@ -113,30 +113,27 @@ export function ContentBrowser({
     <>
       {/* Search */}
       <div className="relative mb-3">
-        <Search
-          aria-hidden
-          className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input
-          ref={searchInputRef}
-          type="text"
-          aria-label={`Search ${searchNoun}`}
-          placeholder={`Search ${searchNoun}… (⌘+K)`}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="h-10 rounded-full border-2 pl-10 pr-10"
-        />
-        {searchQuery && (
-          <Button
-            variant="ghost"
-            size="icon"
+        <InputGroup className="relative block w-full">
+          <Search
+            aria-hidden
+            className="absolute left-3 top-1/2 z-1 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            ref={searchInputRef}
+            type="text"
+            aria-label={`Search ${searchNoun}`}
+            placeholder={`Search ${searchNoun}… (⌘+K)`}
+            value={searchQuery}
+            onValueChange={setSearchQuery}
+            className="h-10 w-full rounded-full border-2 pl-10 pr-10"
+          />
+          <InputClear
             aria-label="Clear search"
-            onClick={clearSearch}
-            className="absolute right-2 top-1/2 h-6 w-6 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+            className="absolute right-2 top-1/2 h-6 w-6 -translate-y-1/2 cursor-pointer rounded-full text-muted-foreground hover:text-foreground"
           >
             <X className="h-4 w-4" />
-          </Button>
-        )}
+          </InputClear>
+        </InputGroup>
       </div>
 
       <QuickTags
@@ -179,14 +176,15 @@ export function ContentBrowser({
       </div>
 
       {resultCount === 0 && (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-border/60 py-20 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-            <SearchX className="h-6 w-6" aria-hidden />
-          </div>
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 py-20 text-center">
+          <span className="text-4xl" aria-hidden="true">
+            🔍
+          </span>
           <div className="space-y-1">
             <p className="font-medium text-foreground">{emptyTitle}</p>
             <p className="text-muted-foreground">
-              Nothing matches &quot;{searchQuery}&quot;
+              Nothing matches &quot;{searchQuery}&quot; — try a shorter term or a
+              different tag.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={clearSearch}>

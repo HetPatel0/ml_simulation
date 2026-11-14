@@ -242,9 +242,17 @@ export function CourseNav({
                   className="max-h-[min(20rem,calc(100dvh-12rem))] touch-pan-y overflow-y-auto overscroll-contain pr-0.5 [scrollbar-gutter:stable]"
                 >
                   {filtered.length === 0 ? (
-                    <p className="px-3 py-6 text-sm text-muted-foreground">
-                      No phase or lesson matches “{query.trim()}”.
-                    </p>
+                    <div className="flex flex-col items-center gap-2 px-3 py-8 text-center">
+                      <span className="text-3xl" aria-hidden="true">
+                        🔍
+                      </span>
+                      <p className="text-sm font-medium text-foreground">
+                        No phase or lesson matches “{query.trim()}”
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Try a phase name, a lesson topic, or a shorter term.
+                      </p>
+                    </div>
                   ) : (
                     filtered.map((phase, index) => {
                       const phaseDone = phase.stepIds.filter((id) => doneSet.has(id)).length;

@@ -6,11 +6,12 @@ import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
 import { Slider } from "@/components/ui/slider";
 import {
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
-} from "@/components/ui/select";
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@ui-sdk/react/select";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -354,18 +355,23 @@ export default function SVRVisualizer() {
 
         <Card className="p-4 space-y-5">
           <div className="space-y-2">
-            <Label>Kernel</Label>
             <Select
               value={kernel}
               onValueChange={(v) => setKernel(v as KernelType)}
+              items={[
+                { value: "rbf", label: "RBF" },
+                { value: "poly", label: "Polynomial" },
+                { value: "linear", label: "Linear" },
+              ]}
             >
-              <SelectTrigger>
+              <SelectLabel className="text-sm font-medium">Kernel</SelectLabel>
+              <SelectTrigger className="flex h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-border bg-muted/60 px-3 py-2 text-sm whitespace-nowrap shadow-xs outline-none transition-colors hover:bg-muted/80 focus-visible:ring-[3px] focus-visible:ring-ring/50 data-open:bg-muted/80 dark:bg-background dark:hover:bg-muted/40 dark:data-open:bg-muted/40">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="rbf">RBF</SelectItem>
-                <SelectItem value="poly">Polynomial</SelectItem>
-                <SelectItem value="linear">Linear</SelectItem>
+              <SelectContent className="z-100 min-w-40 rounded-lg border border-border bg-muted p-1 text-foreground shadow-xl ring-1 ring-black/5 dark:bg-background dark:ring-white/10">
+                <SelectItem value="rbf" className="cursor-pointer rounded-md px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-primary/10 data-[highlighted]:text-primary">RBF</SelectItem>
+                <SelectItem value="poly" className="cursor-pointer rounded-md px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-primary/10 data-[highlighted]:text-primary">Polynomial</SelectItem>
+                <SelectItem value="linear" className="cursor-pointer rounded-md px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-primary/10 data-[highlighted]:text-primary">Linear</SelectItem>
               </SelectContent>
             </Select>
           </div>

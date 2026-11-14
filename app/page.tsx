@@ -22,8 +22,8 @@ export default function Home() {
       <HeroSection />
       <StatsSection />
       <ApproachSection />
-      <LearnMoreSection />
       <FeaturedSection />
+      <LearnMoreSection />
       <NewsletterCTA />
       <CTASection />
     </div>

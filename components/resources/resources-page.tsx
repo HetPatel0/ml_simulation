@@ -4,6 +4,7 @@ import { BreadcrumbJsonLd } from "@/components/articles/layout/article-breadcrum
 import { BackToTop } from "@/components/layout/overlays/back-to-top";
 import { CourseNav } from "@/components/resources/course-nav";
 import { Curriculum } from "@/components/resources/curriculum";
+import { ResourceSearch } from "@/components/resources/resource-search";
 import { siteConfig } from "@/lib/metadata";
 import {
   lessonPath,
@@ -15,6 +16,21 @@ import {
   type ResourceModule,
   type ResourceStep,
 } from "@/lib/resources";
+
+const searchItems = resourceSteps.map((step) => {
+  const phase = moduleById.get(step.module);
+  return {
+    value: step.id,
+    label: step.title,
+    keywords: [
+      step.question,
+      step.summary,
+      ...(phase ? [phase.kicker, phase.title, phase.summary] : []),
+    ],
+    href: lessonPath(step.module, step.id),
+    phase: phase ? `${phase.kicker} · ${phase.title}` : step.module,
+  };
+});
 
 export const RESOURCES_TITLE = "ML Curriculum: From Zero to LLM";
 export const RESOURCES_DESCRIPTION =
@@ -79,6 +95,9 @@ export function ResourcesShell({ children }: { children: React.ReactNode }) {
             {resourceTotals.steps} lessons · {resourceTotals.modules} phases ·{" "}
             {resourceTotals.videos} videos · free, no signup
           </p>
+          <div className="mt-5 max-w-xl">
+            <ResourceSearch items={searchItems} />
+          </div>
         </header>
         {children}
       </div>
