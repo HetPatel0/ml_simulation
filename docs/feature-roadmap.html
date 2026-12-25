@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Simulations — Competitor Research, Feature Roadmap &amp; $0 Cost Report</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --fg: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #e2e8f0;
+      --primary: #0ea5e9;
+      --primary-strong: #0284c7;
+      --primary-soft: #e0f2fe;
+      --success: #10b981;
+      --success-soft: #d1fae5;
+      --warning: #f59e0b;
+      --warning-soft: #fef3c7;
+      --danger: #ef4444;
+      --danger-soft: #fee2e2;
+      --violet: #8b5cf6;
+      --violet-soft: #ede9fe;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 20px -12px rgba(15, 23, 42, 0.14);
+      --radius: 16px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #020617;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --fg: #f1f5f9;
+      --muted: #cbd5e1;
+      --subtle: #94a3b8;
+      --border: #1e293b;
+      --primary: #38bdf8;
+      --primary-strong: #7dd3fc;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.14);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 28px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--primary-strong); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: var(--surface-2);
+      padding: 0.15em 0.4em;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+    .nav a {
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.35rem 0.65rem;
+      border-radius: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav a:hover { background: var(--surface-2); color: var(--fg); text-decoration: none; }
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      border-radius: 999px;
+      padding: 0.38rem 0.8rem;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--primary); color: var(--primary-strong); }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .hero {
+      padding: 2rem 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary-strong);
+      background: var(--primary-soft);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+    .accent { color: var(--primary); }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 62ch;
+    }
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .hero-card h3 { margin: 0 0 0.65rem; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--subtle); }
+    .audit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.55rem; font-size: 0.88rem; }
+    .audit-list li { display: flex; justify-content: space-between; gap: 0.75rem; border-bottom: 1px dashed var(--border); padding-bottom: 0.45rem; }
+    .audit-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+    .audit-list strong { font-family: var(--mono); font-size: 0.84rem; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin: 1.25rem 0 2.5rem;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      box-shadow: var(--shadow);
+    }
+    .kpi-val {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-val.money { color: var(--success); }
+    .kpi-lbl { font-size: 0.8rem; color: var(--subtle); margin-top: 0.25rem; font-weight: 500; }
+    .kpi-note { font-size: 0.73rem; color: var(--muted); margin-top: 0.35rem; }
+
+    section { margin-top: 2.75rem; scroll-margin-top: 4.5rem; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.1rem;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+    .section-head p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.92rem; max-width: 72ch; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .qw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
+    }
+    .qw-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--warning);
+      border-radius: 12px;
+      padding: 0.95rem 1rem;
+    }
+    .qw-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .b-p0 { background: var(--danger-soft); color: var(--danger); }
+    .b-p1 { background: var(--primary-soft); color: var(--primary-strong); }
+    .b-p2 { background: var(--violet-soft); color: var(--violet); }
+    .b-p3 { background: var(--surface-2); color: var(--subtle); }
+    .b-free { background: var(--success-soft); color: var(--success); }
+    .b-warn { background: var(--warning-soft); color: var(--warning); }
+    .qw-card h4 { margin: 0 0 0.25rem; font-size: 0.95rem; }
+    .qw-card p { margin: 0; font-size: 0.83rem; color: var(--muted); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.1rem;
+      align-items: stretch;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .search-input {
+      flex: 1 1 220px;
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font: inherit;
+      font-size: 0.9rem;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 0.42rem 0.75rem;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill-btn:hover { border-color: var(--primary); color: var(--fg); }
+    .pill-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    [data-theme="dark"] .pill-btn.active { color: #020617; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 0.95rem;
+    }
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.05rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .feat-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .feat-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .feat-id { font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: var(--subtle); }
+    .feat-title { margin: 0.15rem 0 0; font-size: 1rem; font-weight: 700; line-height: 1.3; }
+    .feat-summary { margin: 0; font-size: 0.85rem; color: var(--muted); }
+    .feat-meta {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      color: var(--subtle);
+      border-top: 1px dashed var(--border);
+      padding-top: 0.6rem;
+    }
+    .bar-row { display: grid; grid-template-columns: 74px 1fr 22px; gap: 0.45rem; align-items: center; font-size: 0.74rem; color: var(--subtle); }
+    .bar-track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+    .bar-fill.effort { background: var(--warning); }
+    .bar-fill.diff { background: var(--violet); }
+    .feat-details {
+      display: none;
+      margin-top: 0.25rem;
+      padding: 0.7rem;
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .feat-card.open .feat-details { display: block; }
+    .feat-toggle {
+      align-self: flex-start;
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary-strong);
+      cursor: pointer;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; min-width: 720px; }
+    th, td { padding: 0.6rem 0.65rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--subtle); background: var(--surface-2); position: sticky; top: 0; }
+    td.center, th.center { text-align: center; }
+    .dot-yes { color: var(--success); font-weight: 800; font-size: 1rem; }
+    .dot-mid { color: var(--warning); font-weight: 800; font-size: 1rem; }
+    .dot-no { color: var(--subtle); opacity: 0.45; }
+    tr.highlight-row td { background: color-mix(in srgb, var(--primary-soft) 50%, transparent); }
+
+    .calc-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 1.2rem; align-items: start; }
+    .slider-box { margin-bottom: 1.1rem; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 600; margin-bottom: 0.35rem; }
+    .slider-label span:last-child { font-family: var(--mono); color: var(--primary-strong); }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .cost-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+    .cost-card {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 0.85rem;
+    }
+    .cost-card.best { border-color: var(--success); background: color-mix(in srgb, var(--success-soft) 45%, var(--surface)); }
+    .cost-card.warn { border-color: var(--danger); background: color-mix(in srgb, var(--danger-soft) 45%, var(--surface)); }
+    .cost-name { font-size: 0.76rem; font-weight: 700; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.04em; }
+    .cost-price { font-size: 1.55rem; font-weight: 800; margin: 0.25rem 0; font-variant-numeric: tabular-nums; }
+    .cost-status { font-size: 0.76rem; color: var(--muted); }
+
+    .sprint-tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.9rem; }
+    .sprint-body { display: grid; gap: 0.5rem; }
+    .sprint-item {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 0.86rem;
+    }
+    .sprint-item input { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+    .sprint-item.done { opacity: 0.6; text-decoration: line-through; }
+
+    .svg-box { width: 100%; height: auto; display: block; }
+    .chart-caption { font-size: 0.78rem; color: var(--subtle); margin-top: 0.5rem; }
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: var(--fg);
+      color: var(--bg);
+      padding: 0.45rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      line-height: 1.35;
+      max-width: 240px;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.12s;
+      box-shadow: var(--shadow);
+    }
+
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero, .two-col, .calc-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .cost-cards { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .feature-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>ML Simulations · Product &amp; Cost Blueprint</span>
+      </div>
+      <nav class="nav" aria-label="Report sections">
+        <a href="#quick-wins">Quick Wins</a>
+        <a href="#matrix-chart">Impact Chart</a>
+        <a href="#features">20 Features</a>
+        <a href="#competitors">Competitors</a>
+        <a href="#cost-calc">$0 Calculator</a>
+        <a href="#roadmap">Roadmap</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" type="button">Dark mode</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <div>
+        <span class="eyebrow">Audit · origin/main 39d1f71 · Verified 2026</span>
+        <h1>Beat paid ML platforms at <span class="accent">$0/month</span></h1>
+        <p>
+          Full codebase audit, competitor benchmark against <strong>18+ visual labs &amp; paid EdTech apps</strong>,
+          a prioritized backlog of <strong>20 zero-cost features</strong>, and a scaling calculator that shows
+          exactly when (and how) to avoid free-tier cliffs. Everything runs 100% offline in this single file.
+        </p>
+      </div>
+      <aside class="hero-card">
+        <h3>Repo Snapshot (39d1f71)</h3>
+        <ul class="audit-list">
+          <li><span>Framework</span><strong>Next.js 16.3.8 · React 19</strong></li>
+          <li><span>Simulations / Articles</span><strong>14 sims · 14 articles</strong></li>
+          <li><span>Cheatsheets / Phases</span><strong>9 sheets · 12 resource phases</strong></li>
+          <li><span>Model Comparison</span><strong>37 models/subtypes (spec sheet)</strong></li>
+          <li><span>Audio + VTT assets</span><strong>27.4 MB of 31 MB public/</strong></li>
+          <li><span>Backend / DB / Auth</span><strong>None (static + llms.txt)</strong></li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val money">$0/mo</div>
+        <div class="kpi-lbl">Target Hosting Cost</div>
+        <div class="kpi-note">Up to 100k–250k+ visits/mo with R2 + CF Pages</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">20</div>
+        <div class="kpi-lbl">New Feature Specs</div>
+        <div class="kpi-note">6 P0 · 7 P1 · 6 P2 · 1 P3</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">5</div>
+        <div class="kpi-lbl">Remaining Quick Wins</div>
+        <div class="kpi-note">Updated after pulling 39d1f71</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">$240–399</div>
+        <div class="kpi-lbl">Competitor Price/yr</div>
+        <div class="kpi-note">Brilliant · DataCamp · DL.AI · Coursera</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val money">~$1.2–2.8k</div>
+        <div class="kpi-lbl">SaaS Fees Avoided/yr</div>
+        <div class="kpi-note">Local Kokoro TTS, TS sims, Giscus, Pagefind</div>
+      </div>
+    </div>
+
+    <!-- QUICK WINS -->
+    <section id="quick-wins">
+      <div class="section-head">
+        <div>
+          <h2>Phase 0 — Remaining Repo Fixes (&lt; 1 Day Each)</h2>
+          <p>Updated after pulling <code>39d1f71</code> (which shipped <code>least-squares</code> on <code>/learn</code>, <code>/resources</code>, <code>/model-comparison</code>, <code>lib/content.ts</code>, and <code>llms.txt</code>). All cost $0.</p>
+        </div>
+      </div>
+      <div class="qw-grid" id="qwGrid"></div>
+    </section>
+
+    <!-- CHARTS -->
+    <section id="matrix-chart">
+      <div class="section-head">
+        <div>
+          <h2>Strategic Prioritization &amp; Competitor Coverage</h2>
+          <p>Hover any bubble in the Impact vs. Effort plot to see details. Right chart compares capability count out of 15 tracked pillars.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <h3 style="margin:0 0 0.5rem;font-size:1rem;">Impact vs. Effort (All 20 Zero-Cost Features)</h3>
+          <svg id="scatterSvg" class="svg-box" viewBox="0 0 560 340" role="img" aria-label="Scatter chart plotting feature impact versus effort"></svg>
+          <p class="chart-caption">Top-left quadrant = highest ROI quick builds (F01, F02, F04, F06, F08, F12). Bubble color indicates priority tier.</p>
+        </div>
+        <div class="panel">
+          <h3 style="margin:0 0 0.5rem;font-size:1rem;">Capability Breadth vs. Online Competitors</h3>
+          <svg id="coverageSvg" class="svg-box" viewBox="0 0 460 340" role="img" aria-label="Horizontal bar chart comparing platform capability scores"></svg>
+          <p class="chart-caption">Scored across 15 capabilities (● = 1, ◐ = 0.5, ○ = 0) covering algorithms, audio, quizzes, code export, offline &amp; paths.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURE EXPLORER -->
+    <section id="features">
+      <div class="section-head">
+        <div>
+          <h2>Interactive Feature Backlog (20 Ideas, $0 Compute)</h2>
+          <p>Filter by priority, pillar, or search keyword. Click "Specs &amp; repo notes" on any card for implementation details.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <input type="search" id="featSearch" class="search-input" placeholder="Search features (e.g., k-means, sklearn, R2, quiz, arena)…" />
+        <button class="pill-btn active" data-priority="ALL">All (20)</button>
+        <button class="pill-btn" data-priority="P0">P0 Must-Have</button>
+        <button class="pill-btn" data-priority="P1">P1 High Value</button>
+        <button class="pill-btn" data-priority="P2">P2 Growth</button>
+        <button class="pill-btn" data-priority="P3">P3 Later</button>
+      </div>
+      <div class="controls" style="margin-top:-0.4rem;">
+        <button class="pill-btn active" data-pillar="ALL">All Pillars</button>
+        <button class="pill-btn" data-pillar="Core ML">Core ML</button>
+        <button class="pill-btn" data-pillar="Interactive UX">Interactive UX</button>
+        <button class="pill-btn" data-pillar="Learning">Learning</button>
+        <button class="pill-btn" data-pillar="Ecosystem">Ecosystem</button>
+        <button class="pill-btn" data-pillar="Modern AI">Modern AI</button>
+        <button class="pill-btn" data-pillar="Infra">Infra</button>
+      </div>
+      <div class="feature-grid" id="featureGrid"></div>
+    </section>
+
+    <!-- COMPETITORS -->
+    <section id="competitors">
+      <div class="section-head">
+        <div>
+          <h2>Competitor Feature Gap Matrix</h2>
+          <p>● Strong / Built-in &nbsp;·&nbsp; ◐ Partial &nbsp;·&nbsp; ○ Missing. Notice how no free peer combines classical sims + audio + cheatsheets + quizzes + Arena + code export.</p>
+        </div>
+      </div>
+      <div class="panel table-wrap">
+        <table id="compTable"></table>
+      </div>
+    </section>
+
+    <!-- COST CALCULATOR -->
+    <section id="cost-calc">
+      <div class="section-head">
+        <div>
+          <h2>Interactive $0 Hosting &amp; Bandwidth Calculator</h2>
+          <p>Model how your current 27.4 MB audio assets affect Vercel Hobby's 100 GB hard pause cliff versus offloading audio to Cloudflare R2 + Cloudflare Pages.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="calc-grid">
+          <div>
+            <div class="slider-box">
+              <div class="slider-label">
+                <span>Monthly Visitors</span>
+                <span id="visitorsOut">25,000</span>
+              </div>
+              <input type="range" id="visitorsSlider" min="1000" max="500000" step="1000" value="25000" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-label">
+                <span>% Visitors Playing Audio</span>
+                <span id="audioPctOut">25%</span>
+              </div>
+              <input type="range" id="audioPctSlider" min="0" max="100" step="5" value="25" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-label">
+                <span>Avg Narrated Articles Played / Listener</span>
+                <span id="tracksOut">2</span>
+              </div>
+              <input type="range" id="tracksSlider" min="1" max="8" step="1" value="2" />
+            </div>
+            <div style="font-size:0.83rem;color:var(--muted);background:var(--surface-2);padding:0.75rem;border-radius:10px;border:1px solid var(--border);">
+              Estimated monthly transfer: <strong id="totalGbOut">—</strong>
+              (<span id="pageGbOut">—</span> page assets + <span id="audioGbOut">—</span> MP3 audio @ 1.8 MB avg).<br />
+              Assumes <strong>0.6 MB</strong> compressed page/JS/WebP per visit.
+            </div>
+          </div>
+
+          <div>
+            <div class="cost-cards" id="costCards"></div>
+            <div style="margin-top:1rem;">
+              <svg id="costSvg" class="svg-box" viewBox="0 0 540 165" role="img" aria-label="Monthly bandwidth bar chart compared against Vercel Hobby 100 GB limit"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section id="roadmap">
+      <div class="section-head">
+        <div>
+          <h2>Suggested 10-Week Zero-Budget Rollout</h2>
+          <p>Checkboxes persist locally in your browser (just like your app's own local-first philosophy!). Companion specs live in <code>docs/FEATURES.md</code>.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="sprint-tabs" id="sprintTabs"></div>
+        <div class="sprint-body" id="sprintBody"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Generated from codebase audit <code>39d1f71</code> + live 2026 competitor &amp; free-tier pricing verification.</span>
+      <span>Companion docs: <code>docs/FEATURES.md</code> · <code>docs/COMPETITOR_AND_COST_ANALYSIS.md</code></span>
+    </footer>
+  </main>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const QUICK_WINS = [
+      { id: "QW-1", title: "Fix stale StatsSection counts", time: "30 min", detail: "Homepage still says 10+ / 10+ instead of dynamic 14 sims, 14 articles, 9 cheatsheets, 12 phases, 37 models." },
+      { id: "QW-2", title: "Write 5 missing cheatsheets", time: "2–3 hrs", detail: "Add least-squares, kernel-trick, what-is-ml, first-project, good-vs-bad-models in lib/cheatsheets.ts (9/14 today)." },
+      { id: "QW-3", title: "Dark-mode canvas via lib/sim-theme.ts", time: "2–3 hrs", detail: "Wire SIM_COLORS to theme tokens and migrate the 4 sims still hardcoding fillStyle='#ffffff' (DecisionTree, LogisticTrainingSim, NaiveBayesGaussian, SVRVisualizer)." },
+      { id: "QW-4", title: "Deduplicate listing arrays", time: "2–3 hrs", detail: "Route app/learn/page.tsx and app/simulations/page.tsx arrays through lib/content.ts to prevent drift." },
+      { id: "QW-5", title: "Auto-check README & llms.txt counts", time: "1–2 hrs", detail: "Extend scripts/verify-agent-readiness.mjs so README.md and public/llms.txt stay in sync with catalog counts." },
+    ];
+
+    const FEATURES = [
+      { id: "F01", title: "Evaluation & Metrics Lab (ROC/AUC, PR, Confusion Matrix)", pillar: "Core ML", priority: "P0", impact: 5, diff: 4, effort: 2, bench: "MLU-Explain", stack: "Pure TS + Canvas (0 KB deps)", summary: "Fills the stubbed 'testing' category with live threshold slider, class imbalance control, ROC & PR curves.", notes: "Routes: /simulations/roc-pr-metrics + /learn/evaluation-metrics. Presets: Fraud (1%), Cancer screening, Spam filter. Directly backs existing logistic-regression & first-project quizzes." },
+      { id: "F02", title: "K-Means & Unsupervised Clustering Lab (+ DBSCAN)", pillar: "Core ML", priority: "P0", impact: 5, diff: 3, effort: 2, bench: "Naftali Harris, InfraOne", stack: "Pure TS + Canvas", summary: "Unlocks the stubbed 'clustering' category with Voronoi regions, K-Means++ vs random, Elbow plot, and DBSCAN toggle.", notes: "Routes: /simulations/k-means + /learn/k-means-clustering. Step-by-step Assign → Move Centroid playback + moons/rings failure cases." },
+      { id: "F03", title: "Random Forest & Gradient Boosting Playground", pillar: "Core ML", priority: "P0", impact: 5, diff: 4, effort: 3, bench: "Rogozhnikov, MLU-Explain", stack: "Extends existing lib/cart.ts", summary: "Reuses your clean CART engine to grow bagged forests (OOB error) and boosted residual rounds live.", notes: "Cap points ~120 and n_estimators ~30 (or move to Web Worker). Side-by-side single tree vs ensemble proves variance reduction." },
+      { id: "F04", title: "Shareable Simulation URL State & PNG Export", pillar: "Interactive UX", priority: "P0", impact: 5, diff: 4, effort: 2, bench: "TensorFlow Playground", stack: "URLSearchParams + Canvas.toDataURL", summary: "Serialize sliders, seed & points into shareable links plus one-click watermarked PNG snapshots.", notes: "Add lib/hooks/use-sim-state.ts + extend components/simulations/sim-header.tsx across all 14 sims. Zero backend." },
+      { id: "F05", title: "Live Interactive Model Arena (Compare 2 Boundaries)", pillar: "Interactive UX", priority: "P0", impact: 5, diff: 5, effort: 3, bench: "Complements /model-comparison", stack: "Shared pure-TS engines", summary: "Pair your 37-model spec sheet with a live canvas arena: paint one dataset and race 2 algorithms side-by-side.", notes: "Route: /simulations/arena. Live Train/Test Acc, Overfit Gap, boundary visual, and auto-generated 'Who Won & Why?' summary." },
+      { id: "F06", title: "Unified Cross-Site Progress & JSON Backup", pillar: "Learning", priority: "P0", impact: 5, diff: 4, effort: 2, bench: "Brilliant ($240/yr), DataCamp", stack: "localStorage + JSON export/import", summary: "Extend /resources progress tracking across /learn, /simulations & quizzes with portable JSON backup.", notes: "Reuses resource-progress.tsx & lesson-progress.tsx pattern with explicit opt-in toggle (no account or DB required)." },
+      { id: "F07", title: "Bias-Variance & Cross-Validation Scrollytelling Lab", pillar: "Core ML", priority: "P1", impact: 5, diff: 4, effort: 3, bench: "MLU-Explain, R2D3", stack: "Pure TS + Framer Motion + Canvas", summary: "Animated K-Fold splits, data-leakage demo, 20-resample dartboard, and Grid vs Random Search heatmap.", notes: "Pairs directly with good-vs-bad-models article and unlocks stubbed 'tuning' category." },
+      { id: "F08", title: "PCA & Feature Scaling / Data Cleaning Sandbox", pillar: "Core ML", priority: "P1", impact: 4, diff: 4, effort: 2, bench: "Setosa.io, Embedding Projector", stack: "Pure TS 2×2/3×3 eigen (~50 LOC)", summary: "Unlocks 'cleaning' category: stretch units to break KNN/GD/RBF, drag PCA clouds, test outlier imputation.", notes: "Connects directly to 'Scale features!' warnings already present in 4 cheatsheets and quizzes." },
+      { id: "F09", title: "Fix the Broken Model (Active Challenge Mode)", pillar: "Learning", priority: "P1", impact: 5, diff: 5, effort: 3, bench: "Brilliant.org puzzles", stack: "Client state checks + existing confetti", summary: "10–15 bite-sized goal missions ('Hit Test Acc ≥ 85% with gap < 8%') that fire your existing sound & confetti.", notes: "Reuses lib/fun/celebrate.ts and lib/fun/sound.ts. Turns passive sliders into active mastery puzzles." },
+      { id: "F10", title: "Paint Custom Points & Local CSV Import", pillar: "Interactive UX", priority: "P1", impact: 4, diff: 4, effort: 2, bench: "TF Playground, Analytics Lane", stack: "40-LOC parser / papaparse (7 KB)", summary: "Draw Class 0/1 points, drag outliers, or drop a local CSV — strictly parsed in-browser, never uploaded.", notes: "Shared components/simulations/dataset-toolbar.tsx usable across Classification, Regression, Clustering & Arena." },
+      { id: "F11", title: "Mini Neural Network & Backprop X-Ray Playground", pillar: "Core ML", priority: "P1", impact: 5, diff: 3, effort: 4, bench: "TensorFlow Playground", stack: "Pure TS MLP + Canvas (0 KB TF.js)", summary: "Max 4×6 MLP with ReLU/Tanh/Sigmoid, L1/L2, plus X-Ray click to inspect each neuron's line & gradient flow.", notes: "Visually reveals vanishing gradients. Fulfils 'deep learning' & 'neural networks' SEO keywords in app/layout.tsx." },
+      { id: "F12", title: "Export Sim Settings to Python / .ipynb", pillar: "Ecosystem", priority: "P1", impact: 5, diff: 5, effort: 2, bench: "DeepLearning.AI bridge ($0)", stack: "TS templates + Blob download", summary: "Live sklearn code drawer mirroring exact slider values + one-click Copy, .py, and .ipynb download.", notes: "Reuses existing CodeBlock component. Zero cloud Jupyter server bills." },
+      { id: "F13", title: "True Offline PWA + Opt-In Audio Cache", pillar: "Performance", priority: "P1", impact: 4, diff: 4, effort: 2, bench: "Beats web-only peers", stack: "app/manifest.ts + Service Worker", summary: "Upgrades existing OfflineBanner into real installable offline learning with per-article 'Save audio (~2 MB)'.", notes: "Also consider local Plotly fallback or Canvas 3D projection so 3D sims survive offline." },
+      { id: "F14", title: "Unified Static Full-Text Search (Pagefind + ⌘K)", pillar: "Ecosystem", priority: "P2", impact: 4, diff: 3, effort: 2, bench: "Docs-grade UX", stack: "Build JSON index or Pagefind (MIT)", summary: "Global ⌘K palette searching article body, sims, cheatsheets, quizzes, glossary, and quick actions.", notes: "Zero API/Algolia fees; < 30 KB gzipped index for current catalog, chunked WASM via Pagefind as site scales." },
+      { id: "F15", title: "Tiny Attention, Tokenizer & Embeddings Explainer", pillar: "Modern AI", priority: "P2", impact: 5, diff: 4, effort: 4, bench: "Transformer Explainer, Alammar", stack: "Phase 1: TS · Phase 2: Transformers.js", summary: "BPE tokenizer + interactive Q/K/V softmax temperature matrix, plus optional opt-in live MiniLM embeddings.", notes: "Keep 23 MB quantized ONNX model strictly opt-in behind a button + Cache API so normal visits stay lightweight." },
+      { id: "F16", title: "Classroom & Blog Embed Mode (/embed/[slug])", pillar: "Ecosystem", priority: "P2", impact: 4, diff: 5, effort: 2, bench: "Seeing Theory, universities", stack: "Next.js route + URL state (F04)", summary: "Chromeless iframe mode + projector Presentation Mode for professors, Notion notes, and blogs.", notes: "Allows frame-ancestors * only on /embed/:path* in next.config.ts. Drives free organic backlinks." },
+      { id: "F17", title: "Zero-Cost Comments (Giscus) & Feedback Links", pillar: "Ecosystem", priority: "P2", impact: 3, diff: 3, effort: 1, bench: "Distill / OSS blogs", stack: "GitHub Discussions (MIT)", summary: "Lazy-loaded ad-free discussion thread + 'Suggest an Edit' GitHub link on every article.", notes: "Zero DB, zero tracking, zero LCP hit via IntersectionObserver." },
+      { id: "F18", title: "Audio Offload to Cloudflare R2 & Static Export", pillar: "Infra", priority: "P2", impact: 4, diff: 2, effort: 2, bench: "Beats Vercel 100 GB cap", stack: "CF R2 (10 GB free) + CF Pages", summary: "Move 27.4 MB MP3s (articles + resources) out of git/Vercel, re-encode 48 kbps mono, and keep output:'export' ready.", notes: "R2 gives $0 egress forever. CF Pages gives unlimited bandwidth + permits future sponsorships/monetization." },
+      { id: "F19", title: "Lazy In-Browser Python Sandbox (Pyodide)", pillar: "Ecosystem", priority: "P3", impact: 4, diff: 4, effort: 4, bench: "DataCamp / Colab lite", stack: "Pyodide CDN + Web Worker", summary: "Dedicated /sandbox page running real sklearn on-device — strictly opt-in (~20–40 MB cached download).", notes: "Never bundle globally! Ship F12 (.py/.ipynb download) first for zero-wait experience." },
+      { id: "F20", title: "Interactive Glossary & Hover Formula Peeks", pillar: "Learning", priority: "P2", impact: 4, diff: 4, effort: 2, bench: "Seeing Theory / Distill", stack: "Radix Tooltip + KaTeX (installed)", summary: "Inline <Term> hover definitions with mini formulas + SEO-friendly /glossary page + <MiniSim> embeds.", notes: "Uses dependencies already in package.json." },
+    ];
+
+    const COMP_HEADERS = ["Capability", "ML Sim (Now)", "ML Sim (Plan)", "TF Play.", "MLU-Expl.", "Seeing Th.", "InfraOne", "Brilliant", "DataCamp"];
+    const COMP_ROWS = [
+      ["Classical Reg & Class Sims", 1, 1, 0, 1, 0.5, 1, 0.5, 0.5],
+      ["Clustering (K-Means/DBSCAN)", 0, 1, 0, 0, 0, 1, 0, 1],
+      ["Ensembles (RF / Boosting)", 0, 1, 0, 0.5, 0, 1, 0, 1],
+      ["Eval Metrics (ROC/AUC/PR)", 0, 1, 0, 1, 0, 0, 0, 1],
+      ["PCA / Feature Scaling", 0, 1, 0, 0, 0, 0, 0, 1],
+      ["Bias-Variance & CV Lab", 0.5, 1, 0, 1, 0.5, 0.5, 0.5, 1],
+      ["Neural Net / Attention Lab", 0, 1, 1, 0.5, 0, 0, 0.5, 1],
+      ["Neural Audio + VTT Captions", 1, 1, 0, 0, 0, 0, 0, 0],
+      ["Cheatsheets + Quizzes", 1, 1, 0, 0, 0, 0, 1, 1],
+      ["Side-by-Side Model Arena", 0, 1, 0, 0, 0, 0, 0, 0],
+      ["Shareable URL + PNG Export", 0, 1, 1, 0, 0, 0, 0, 0],
+      ["Export Params → Python/.ipynb", 0, 1, 0, 0, 0, 0, 0, 1],
+      ["Active 'Fix the Model' Puzzles", 0, 1, 0, 0, 0, 0, 1, 1],
+      ["Guided Learning Paths", 0.5, 1, 0, 0, 1, 0.5, 1, 1],
+      ["Offline PWA + Saved Audio", 0, 1, 0, 0, 0, 0, 0.5, 0],
+    ];
+    const COMP_PRICE = ["Annual Cost", "$0", "$0", "$0", "$0", "$0", "$0", "~$240", "~$300–336"];
+
+    const SPRINTS = [
+      { name: "Sprint 1 · Wk 1 (Fixes)", items: ["QW-1 Dynamic counts in StatsSection.tsx (14/14/9/12/37)", "QW-2 Complete 5 missing cheatsheets", "QW-3 Dark-mode lib/sim-theme.ts + 4 hardcoded canvases", "QW-4 Deduplicate listing arrays via lib/content.ts", "QW-5 Sync check for README.md & public/llms.txt", "F04 Ship useSimState URL sharing + PNG export"] },
+      { name: "Sprint 2 · Wks 2–4 (Core Gaps)", items: ["F01 Evaluation & Metrics Lab (ROC/AUC, PR, Confusion Matrix)", "F02 K-Means + Voronoi + Elbow + DBSCAN Lab", "F08 PCA & Feature Scaling / Cleaning Sandbox", "F12 Live sklearn / .ipynb code export drawer"] },
+      { name: "Sprint 3 · Wks 5–7 (Differentiation)", items: ["F03 Random Forest & Gradient Boosting (extend lib/cart.ts)", "F05 Side-by-Side Model Arena (/simulations/arena)", "F06 Learning Paths + opt-in localStorage progress & JSON backup", "F09 Fix the Broken Model missions (existing confetti + sound)"] },
+      { name: "Sprint 4 · Wks 8–10+ (Scale & AI)", items: ["F13 Offline PWA (manifest.ts + SW + opt-in audio save)", "F14 Global ⌘K search (JSON index / Pagefind) + F20 Glossary", "F16 /embed/[slug] classroom mode + F17 Giscus comments", "F18 Move 27.4 MB MP3s to Cloudflare R2 + verify CF Pages export", "F11 Mini Neural Network X-Ray Playground", "F15 Tiny Attention/Tokenizer (+ optional Transformers.js)"] },
+    ];
+
+    // Theme toggle
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", () => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      themeToggle.textContent = next === "dark" ? "Light mode" : "Dark mode";
+      renderCharts();
+    });
+
+    // Quick Wins
+    document.getElementById("qwGrid").innerHTML = QUICK_WINS.map(q => `
+      <article class="qw-card">
+        <div class="qw-top">
+          <span class="feat-id">${q.id}</span>
+          <span class="badge b-warn">${q.time} · $0</span>
+        </div>
+        <h4>${q.title}</h4>
+        <p>${q.detail}</p>
+      </article>
+    `).join("");
+
+    // Tooltip helper
+    const tip = document.getElementById("tooltip");
+    function showTip(e, html) {
+      tip.innerHTML = html;
+      tip.style.opacity = "1";
+      tip.style.left = Math.min(window.innerWidth - 260, e.clientX + 14) + "px";
+      tip.style.top = Math.min(window.innerHeight - 100, e.clientY + 14) + "px";
+    }
+    function hideTip() { tip.style.opacity = "0"; }
+
+    // Feature Explorer
+    let activePriority = "ALL";
+    let activePillar = "ALL";
+    const featSearch = document.getElementById("featSearch");
+    const featGrid = document.getElementById("featureGrid");
+
+    function prioBadgeClass(p) {
+      return p === "P0" ? "b-p0" : p === "P1" ? "b-p1" : p === "P2" ? "b-p2" : "b-p3";
+    }
+
+    function renderFeatures() {
+      const q = featSearch.value.trim().toLowerCase();
+      const filtered = FEATURES.filter(f => {
+        if (activePriority !== "ALL" && f.priority !== activePriority) return false;
+        if (activePillar !== "ALL" && f.pillar !== activePillar) return false;
+        if (q && !(f.id + " " + f.title + " " + f.summary + " " + f.pillar + " " + f.bench + " " + f.stack + " " + f.notes).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        featGrid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--subtle);">No features match those filters.</div>`;
+        return;
+      }
+      featGrid.innerHTML = filtered.map(f => `
+        <article class="feat-card" data-id="${f.id}">
+          <div class="feat-head">
+            <div>
+              <div class="feat-id">${f.id} · ${f.pillar}</div>
+              <h3 class="feat-title">${f.title}</h3>
+            </div>
+            <div style="display:flex;gap:0.35rem;flex-shrink:0;">
+              <span class="badge ${prioBadgeClass(f.priority)}">${f.priority}</span>
+              <span class="badge b-free">$0</span>
+            </div>
+          </div>
+          <p class="feat-summary">${f.summary}</p>
+          <div style="display:grid;gap:0.28rem;">
+            <div class="bar-row"><span>Impact</span><div class="bar-track"><div class="bar-fill" style="width:${f.impact * 20}%"></div></div><span>${f.impact}</span></div>
+            <div class="bar-row"><span>Differentiation</span><div class="bar-track"><div class="bar-fill diff" style="width:${f.diff * 20}%"></div></div><span>${f.diff}</span></div>
+            <div class="bar-row"><span>Effort</span><div class="bar-track"><div class="bar-fill effort" style="width:${f.effort * 20}%"></div></div><span>${f.effort}</span></div>
+          </div>
+          <button class="feat-toggle" type="button">Specs &amp; repo notes ▾</button>
+          <div class="feat-details">
+            <strong>Stack:</strong> ${f.stack}<br />
+            <strong>Benchmark:</strong> ${f.bench}<br />
+            <strong>Implementation notes:</strong> ${f.notes}
+          </div>
+          <div class="feat-meta">
+            <span>vs. ${f.bench}</span>
+          </div>
+        </article>
+      `).join("");
+
+      featGrid.querySelectorAll(".feat-toggle").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const card = btn.closest(".feat-card");
+          const open = card.classList.toggle("open");
+          btn.textContent = open ? "Hide notes ▴" : "Specs & repo notes ▾";
+        });
+      });
+    }
+
+    document.querySelectorAll("[data-priority]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-priority]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activePriority = btn.dataset.priority;
+        renderFeatures();
+      });
+    });
+    document.querySelectorAll("[data-pillar]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-pillar]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activePillar = btn.dataset.pillar;
+        renderFeatures();
+      });
+    });
+    featSearch.addEventListener("input", renderFeatures);
+    renderFeatures();
+
+    // Competitor Table
+    const cellSym = v => v === 1 ? `<span class="dot-yes" title="Strong">●</span>` : v === 0.5 ? `<span class="dot-mid" title="Partial">◐</span>` : `<span class="dot-no" title="Missing">○</span>`;
+    document.getElementById("compTable").innerHTML = `
+      <thead><tr>${COMP_HEADERS.map((h, i) => `<th class="${i ? 'center' : ''}">${h}</th>`).join("")}</tr></thead>
+      <tbody>
+        ${COMP_ROWS.map(r => `<tr>${r.map((v, i) => i ? `<td class="center">${cellSym(v)}</td>` : `<td><strong>${v}</strong></td>`).join("")}</tr>`).join("")}
+        <tr class="highlight-row">${COMP_PRICE.map((v, i) => `<td class="${i ? 'center' : ''}"><strong>${v}</strong></td>`).join("")}</tr>
+      </tbody>
+    `;
+
+    // Charts (SVG, theme-aware)
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function renderCharts() {
+      const fg = cssVar("--fg");
+      const subtle = cssVar("--subtle");
+      const border = cssVar("--border");
+      const surface2 = cssVar("--surface-2");
+      const pColor = { P0: cssVar("--danger"), P1: cssVar("--primary"), P2: cssVar("--violet"), P3: subtle };
+
+      // 1. Impact vs Effort Scatter (collision-free grid packing inside each cell)
+      const s = document.getElementById("scatterSvg");
+      const padL = 48, padR = 24, padT = 22, padB = 42, W = 560, H = 340;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const cellW = plotW / 5, cellH = plotH / 5;
+      let svg = `<rect x="${padL}" y="${padT}" width="${cellW * 2.5}" height="${cellH * 2}" fill="${cssVar("--success-soft")}" opacity="0.42" rx="8" />`;
+      svg += `<text x="${padL + 8}" y="${padT + 14}" fill="${cssVar("--success")}" font-size="9.5" font-weight="700">HIGH-ROI SWEET SPOT</text>`;
+
+      for (let i = 1; i <= 5; i++) {
+        const x = padL + ((i - 0.5) / 5) * plotW;
+        const y = padT + plotH - ((i - 0.5) / 5) * plotH;
+        svg += `<line x1="${padL + i * cellW}" y1="${padT}" x2="${padL + i * cellW}" y2="${padT + plotH}" stroke="${border}" stroke-dasharray="3,4"/>`;
+        svg += `<line x1="${padL}" y1="${padT + plotH - i * cellH}" x2="${padL + plotW}" y2="${padT + plotH - i * cellH}" stroke="${border}" stroke-dasharray="3,4"/>`;
+        svg += `<text x="${x}" y="${H - 22}" text-anchor="middle" fill="${subtle}" font-size="11">${i}</text>`;
+        svg += `<text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="${subtle}" font-size="11">${i}</text>`;
+      }
+      svg += `<text x="${padL + plotW / 2}" y="${H - 4}" text-anchor="middle" fill="${fg}" font-size="11.5" font-weight="600">Implementation Effort (1 = trivial, 5 = large)</text>`;
+      svg += `<text x="14" y="${padT + plotH / 2}" text-anchor="middle" fill="${fg}" font-size="11.5" font-weight="600" transform="rotate(-90 14 ${padT + plotH / 2})">Learner Impact (1–5)</text>`;
+
+      const buckets = {};
+      FEATURES.forEach((f, idx) => {
+        const k = `${f.effort}-${f.impact}`;
+        (buckets[k] = buckets[k] || []).push({ f, idx });
+      });
+      Object.values(buckets).forEach(list => {
+        const cols = list.length <= 1 ? 1 : list.length <= 4 ? 2 : 3;
+        const rowsN = Math.ceil(list.length / cols);
+        list.forEach(({ f, idx }, bi) => {
+          const col = bi % cols;
+          const row = Math.floor(bi / cols);
+          const dx = cols === 1 ? 0 : (col - (cols - 1) / 2) * 28;
+          const dy = rowsN === 1 ? 0 : (row - (rowsN - 1) / 2) * 24 + (f.impact === 5 && f.effort <= 2 ? 7 : 0);
+          const cx = padL + ((f.effort - 0.5) / 5) * plotW + dx;
+          const cy = padT + plotH - ((f.impact - 0.5) / 5) * plotH + dy;
+          const r = 11.5;
+          svg += `<g class="pt" data-idx="${idx}" style="cursor:pointer;">
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="${pColor[f.priority]}" opacity="0.92" stroke="${cssVar("--surface")}" stroke-width="1.5"/>
+            <text x="${cx}" y="${cy + 3.2}" text-anchor="middle" fill="#fff" font-size="8.2" font-weight="700">${f.id}</text>
+          </g>`;
+        });
+      });
+      s.innerHTML = svg;
+      s.querySelectorAll(".pt").forEach(el => {
+        const f = FEATURES[Number(el.dataset.idx)];
+        el.addEventListener("mousemove", e => showTip(e, `<strong>${f.id}: ${f.title}</strong><br/>Priority: ${f.priority} · Cost: $0<br/>Impact ${f.impact}/5 · Effort ${f.effort}/5 · Diff ${f.diff}/5`));
+        el.addEventListener("mouseleave", hideTip);
+      });
+
+      // 2. Coverage horizontal bars (sorted descending)
+      const c = document.getElementById("coverageSvg");
+      const totals = COMP_HEADERS.slice(1).map((name, ci) => ({
+        name,
+        score: COMP_ROWS.reduce((acc, r) => acc + r[ci + 1], 0),
+        isPlan: ci === 1,
+        isNow: ci === 0,
+      })).sort((a, b) => b.score - a.score);
+      let bsvg = "";
+      const rowH = 34, left = 112, maxW = 286;
+      totals.forEach((t, i) => {
+        const y = 20 + i * rowH;
+        const w = (t.score / 15) * maxW;
+        const fill = t.isPlan ? cssVar("--success") : t.isNow ? cssVar("--primary") : cssVar("--violet");
+        const isOurs = t.isPlan || t.isNow;
+        bsvg += `<text x="${left - 8}" y="${y + 15}" text-anchor="end" fill="${isOurs ? fg : subtle}" font-size="11.5" font-weight="${isOurs ? 700 : 500}">${t.name}</text>`;
+        bsvg += `<rect x="${left}" y="${y + 3}" width="${maxW}" height="17" rx="8" fill="${surface2}"/>`;
+        bsvg += `<rect x="${left}" y="${y + 3}" width="${w}" height="17" rx="8" fill="${fill}" opacity="${isOurs ? 1 : 0.72}"/>`;
+        bsvg += `<text x="${left + maxW + 8}" y="${y + 15}" fill="${fg}" font-size="11" font-weight="700">${t.score}/15</text>`;
+      });
+      c.innerHTML = bsvg;
+      renderCost();
+    }
+
+    // Cost Calculator
+    const visitorsSlider = document.getElementById("visitorsSlider");
+    const audioPctSlider = document.getElementById("audioPctSlider");
+    const tracksSlider = document.getElementById("tracksSlider");
+
+    function renderCost() {
+      const visitors = Number(visitorsSlider.value);
+      const audioPct = Number(audioPctSlider.value) / 100;
+      const tracks = Number(tracksSlider.value);
+      const pageGb = (visitors * 0.6) / 1024;
+      const audioGb = (visitors * audioPct * tracks * 1.8) / 1024;
+      const totalGb = pageGb + audioGb;
+
+      document.getElementById("visitorsOut").textContent = visitors.toLocaleString();
+      document.getElementById("audioPctOut").textContent = Math.round(audioPct * 100) + "%";
+      document.getElementById("tracksOut").textContent = tracks;
+      document.getElementById("pageGbOut").textContent = pageGb.toFixed(1) + " GB";
+      document.getElementById("audioGbOut").textContent = audioGb.toFixed(1) + " GB";
+      document.getElementById("totalGbOut").textContent = totalGb.toFixed(1) + " GB";
+
+      const vercelAllOver = totalGb > 100;
+      const vercelR2Over = pageGb > 100;
+      const r2Reads = visitors * audioPct * tracks;
+      const r2Over = r2Reads > 10_000_000;
+      const cfEst = r2Over ? Math.ceil(((r2Reads - 10_000_000) / 1_000_000) * 0.36) : 0;
+
+      document.getElementById("costCards").innerHTML = `
+        <div class="cost-card ${vercelAllOver ? 'warn' : ''}">
+          <div class="cost-name">Current (Git + Vercel)</div>
+          <div class="cost-price">${vercelAllOver ? '$20+/mo' : '$0/mo'}</div>
+          <div class="cost-status">${vercelAllOver ? 'Exceeds 100 GB Hobby cap (project pauses!)' : `${Math.round(totalGb)}% of 100 GB Hobby cap`}</div>
+        </div>
+        <div class="cost-card ${vercelR2Over ? 'warn' : 'best'}">
+          <div class="cost-name">Vercel + CF R2 Audio</div>
+          <div class="cost-price">${vercelR2Over ? '$20+/mo' : `$${cfEst}/mo`}</div>
+          <div class="cost-status">${vercelR2Over ? 'Page assets > 100 GB Hobby cap' : `${Math.round(pageGb)}% of Vercel cap · R2 $0 egress`}</div>
+        </div>
+        <div class="cost-card best">
+          <div class="cost-name">CF Pages + CF R2</div>
+          <div class="cost-price">$${cfEst}/mo</div>
+          <div class="cost-status">${r2Over ? 'Only R2 reads over 10M free tier' : 'Unlimited Pages bandwidth · Commercial OK'}</div>
+        </div>
+      `;
+
+      const svg = document.getElementById("costSvg");
+      const maxBar = Math.max(120, totalGb * 1.15);
+      const scale = 380 / maxBar;
+      const capX = 128 + 100 * scale;
+      const fg = cssVar("--fg"), subtle = cssVar("--subtle"), border = cssVar("--border");
+      svg.innerHTML = `
+        <text x="120" y="39" text-anchor="end" fill="${subtle}" font-size="11">All-in-Git (Vercel)</text>
+        <rect x="128" y="25" width="380" height="20" rx="6" fill="${cssVar("--surface-2")}"/>
+        <rect x="128" y="25" width="${Math.min(380, totalGb * scale)}" height="20" rx="6" fill="${vercelAllOver ? cssVar("--danger") : cssVar("--primary")}"/>
+        <text x="${Math.min(514, 134 + totalGb * scale)}" y="39" fill="${fg}" font-size="10.5" font-weight="700">${totalGb.toFixed(0)} GB</text>
+
+        <text x="120" y="79" text-anchor="end" fill="${subtle}" font-size="11">Vercel + R2 Audio</text>
+        <rect x="128" y="65" width="380" height="20" rx="6" fill="${cssVar("--surface-2")}"/>
+        <rect x="128" y="65" width="${Math.min(380, pageGb * scale)}" height="20" rx="6" fill="${vercelR2Over ? cssVar("--danger") : cssVar("--success")}"/>
+        <text x="${Math.min(514, 134 + pageGb * scale)}" y="79" fill="${fg}" font-size="10.5" font-weight="700">${pageGb.toFixed(0)} GB</text>
+
+        <text x="120" y="119" text-anchor="end" fill="${subtle}" font-size="11">CF Pages + R2</text>
+        <rect x="128" y="105" width="380" height="20" rx="6" fill="${cssVar("--surface-2")}"/>
+        <rect x="128" y="105" width="${Math.min(380, 12)}" height="20" rx="6" fill="${cssVar("--success")}"/>
+        <text x="148" y="119" fill="${cssVar("--success")}" font-size="10.5" font-weight="700">Unlimited free bandwidth</text>
+
+        <line x1="${capX}" y1="16" x2="${capX}" y2="136" stroke="${cssVar("--danger")}" stroke-dasharray="4,3" stroke-width="1.5"/>
+        <text x="${capX}" y="152" text-anchor="middle" fill="${cssVar("--danger")}" font-size="10" font-weight="700">Vercel Hobby 100 GB Pause Cliff</text>
+      `;
+    }
+    [visitorsSlider, audioPctSlider, tracksSlider].forEach(el => el.addEventListener("input", renderCost));
+
+    // Sprint Roadmap with localStorage checkboxes
+    const CHECK_KEY = "ml-sim-roadmap-checks-v1";
+    let savedChecks = {};
+    try { savedChecks = JSON.parse(localStorage.getItem(CHECK_KEY) || "{}"); } catch {}
+    let activeSprint = 0;
+
+    function renderSprints() {
+      document.getElementById("sprintTabs").innerHTML = SPRINTS.map((s, i) =>
+        `<button class="pill-btn ${i === activeSprint ? 'active' : ''}" data-s="${i}">${s.name}</button>`
+      ).join("");
+      document.querySelectorAll("[data-s]").forEach(btn => {
+        btn.addEventListener("click", () => { activeSprint = Number(btn.dataset.s); renderSprints(); });
+      });
+      const items = SPRINTS[activeSprint].items;
+      document.getElementById("sprintBody").innerHTML = items.map((text, idx) => {
+        const key = `${activeSprint}-${idx}`;
+        const checked = !!savedChecks[key];
+        return `<label class="sprint-item ${checked ? 'done' : ''}"><input type="checkbox" data-key="${key}" ${checked ? 'checked' : ''}/><span>${text}</span></label>`;
+      }).join("");
+      document.querySelectorAll("[data-key]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          savedChecks[cb.dataset.key] = cb.checked;
+          try { localStorage.setItem(CHECK_KEY, JSON.stringify(savedChecks)); } catch {}
+          cb.closest(".sprint-item").classList.toggle("done", cb.checked);
+        });
+      });
+    }
+    renderSprints();
+    renderCharts();
+  </script>
+</body>
+</html>
