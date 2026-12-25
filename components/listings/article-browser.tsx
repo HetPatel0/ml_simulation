@@ -4,24 +4,9 @@ import {
   ContentBrowser,
   type BrowserCategory,
 } from "@/components/listings/content-browser";
+import type { ArticleListing } from "@/lib/metadata";
 
-export interface Article {
-  id: string;
-  title: string;
-  description: string;
-  image: string;
-  badge: string;
-  readingTime?: number;
-  category:
-    | "beginner"
-    | "regression"
-    | "classification"
-    | "clustering"
-    | "testing"
-    | "tuning"
-    | "cleaning"
-    | "other";
-}
+export type Article = ArticleListing;
 
 const CATEGORIES: BrowserCategory[] = [
   { value: "beginner", title: "Beginner" },

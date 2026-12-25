@@ -6,7 +6,7 @@ import SimHeader from "./sim-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
-import { SIM_COLORS } from "@/lib/sim-theme";
+import { useSimColors } from "@/lib/sim-theme";
 
 type Point = { x: number; y: number };
 
@@ -21,10 +21,7 @@ export default function LinearRegressionInteractive() {
   // Constants
   const width = size.width;
   const height = size.height;
-  const colors = {
-    ...SIM_COLORS,
-    grid: "#f1f5f9", // Tailwind slate-100
-  };
+  const colors = useSimColors();
 
   // --- Math ---
   const calculateRegression = (pts: Point[]) => {
@@ -150,7 +147,7 @@ export default function LinearRegressionInteractive() {
       ctx.arc(p.x, height - p.y, 6, 0, Math.PI * 2);
       ctx.fill();
     }
-  }, [points, size, width, height]);
+  }, [points, size, width, height, colors]);
 
   return (
     <div className="flex flex-col gap-6 mb-8 items-center w-full max-w-5xl mx-auto">
@@ -199,7 +196,7 @@ export default function LinearRegressionInteractive() {
           </div>
 
           {/* Canvas */}
-          <div ref={containerRef} className="relative border-2 border-muted rounded-lg overflow-hidden bg-white cursor-crosshair mb-6">
+          <div ref={containerRef} className="relative border-2 border-muted rounded-lg overflow-hidden bg-background cursor-crosshair mb-6">
             <canvas
               ref={canvasRef}
               width={size.width}

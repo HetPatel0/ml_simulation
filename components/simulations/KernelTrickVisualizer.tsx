@@ -4,11 +4,12 @@
 //TODO: FIX THIS Simulation
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import SimHeader from "./sim-header";
 import Script from "next/script";
+import { useSimColors } from "@/lib/sim-theme";
 
 declare global {
   interface Window {
@@ -23,6 +24,7 @@ export default function KernelTrickVisualizer() {
 
   const tracesRef = useRef<any>({});
   const layoutRef = useRef<any>({});
+  const simColors = useSimColors();
 
   const initPlot = () => {
     if (!window.Plotly || !plotDivRef.current) return;
@@ -94,13 +96,13 @@ export default function KernelTrickVisualizer() {
     };
 
     layoutRef.current = {
-      paper_bgcolor: "#ffffff",
+      paper_bgcolor: simColors.background,
       margin: { l: 0, r: 0, t: 0, b: 0 },
       scene: {
         camera: { eye: { x: 0, y: 0, z: 2.5 } },
-        xaxis: { showgrid: true, showticklabels: false },
-        yaxis: { showgrid: true, showticklabels: false },
-        zaxis: { title: "Kernel Dimension", range: [0, 35] },
+        xaxis: { showgrid: true, showticklabels: false, gridcolor: simColors.grid },
+        yaxis: { showgrid: true, showticklabels: false, gridcolor: simColors.grid },
+        zaxis: { title: { text: "Kernel Dimension", font: { color: simColors.foreground } }, tickfont: { color: simColors.foreground }, gridcolor: simColors.grid, range: [0, 35] },
         aspectratio: { x: 1, y: 1, z: 0.7 },
       },
       showlegend: false,
@@ -167,6 +169,28 @@ export default function KernelTrickVisualizer() {
     );
   };
 
+  useEffect(() => {
+    if (!isLoaded || !plotDivRef.current || !window.Plotly) return;
+    layoutRef.current = {
+      ...layoutRef.current,
+      paper_bgcolor: simColors.background,
+      scene: {
+        ...layoutRef.current.scene,
+        xaxis: { ...layoutRef.current.scene.xaxis, gridcolor: simColors.grid },
+        yaxis: { ...layoutRef.current.scene.yaxis, gridcolor: simColors.grid },
+        zaxis: { ...layoutRef.current.scene.zaxis, title: { text: "Kernel Dimension", font: { color: simColors.foreground } }, tickfont: { color: simColors.foreground }, gridcolor: simColors.grid },
+      },
+    };
+    window.Plotly.relayout(plotDivRef.current, {
+      paper_bgcolor: simColors.background,
+      "scene.xaxis.gridcolor": simColors.grid,
+      "scene.yaxis.gridcolor": simColors.grid,
+      "scene.zaxis.gridcolor": simColors.grid,
+      "scene.zaxis.title.font.color": simColors.foreground,
+      "scene.zaxis.tickfont.color": simColors.foreground,
+    });
+  }, [isLoaded, simColors]);
+
   return (
     <div className="flex flex-col gap-6 mb-8 w-full max-w-5xl mx-auto">
       <Script
@@ -210,7 +234,7 @@ export default function KernelTrickVisualizer() {
           <div className="relative">
             <div
               ref={plotDivRef}
-              className="w-full h-125 border rounded bg-white"
+              className="w-full h-125 border rounded bg-background"
             />
             {!isLoaded && (
               <div

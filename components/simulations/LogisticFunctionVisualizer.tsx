@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import SimHeader from "./sim-header";
 import { Slider } from "@/components/ui/slider";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
-import { SIM_COLORS } from "@/lib/sim-theme";
+import { useSimColors } from "@/lib/sim-theme";
 
 export default function LogisticFunctionVisualizer() {
   const { containerRef, canvasRef, size } = useResponsiveCanvas({
@@ -17,12 +17,13 @@ export default function LogisticFunctionVisualizer() {
   // State for Weight (slope) and Bias (shift)
   const [w, setW] = useState(1.0);
   const [b, setB] = useState(0.0);
+  const simColors = useSimColors();
   const colors = {
-    ...SIM_COLORS,
-    gridLine: "#e0e0e0", // Light gray
-    gridText: "#666", // Dark gray
-    axisLine: "#aaa", // Medium gray
-    primaryCurve: "#3498db", // Blue
+    ...simColors,
+    gridLine: simColors.grid,
+    gridText: simColors.muted,
+    axisLine: simColors.muted,
+    primaryCurve: simColors.primary,
   };
 
   const sigmoid = (x: number, weight: number, bias: number) => {
@@ -127,7 +128,7 @@ export default function LogisticFunctionVisualizer() {
       }
     }
     ctx.stroke();
-  }, [w, b, size]);
+  }, [w, b, size, simColors]);
 
   return (
     <div className="flex flex-col gap-6 mb-8 items-center w-full max-w-5xl mx-auto">
@@ -188,7 +189,7 @@ export default function LogisticFunctionVisualizer() {
           </div>
 
           {/* Canvas */}
-          <div ref={containerRef} className="border rounded-lg bg-white p-2 overflow-hidden">
+          <div ref={containerRef} className="border rounded-lg bg-background p-2 overflow-hidden">
             <canvas
               ref={canvasRef}
               width={size.width}

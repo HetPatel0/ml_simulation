@@ -12,13 +12,7 @@ import {
 import SimHeader from "./sim-header";
 import { Slider } from "@/components/ui/slider";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
-import { SIM_COLORS, canvasPoint } from "@/lib/sim-theme";
-
-const colors = {
-  ...SIM_COLORS,
-  destructive: "#dc2626", // red-600
-  residual: "rgba(0,0,0,0.15)", // Light gray for residuals
-};
+import { useSimColors, canvasPoint } from "@/lib/sim-theme";
 
 const scale = 2.5;
 
@@ -37,6 +31,7 @@ export default function PolynomialRegression() {
   const [degree, setDegree] = useState(3);
   const [coeffs, setCoeffs] = useState<number[]>([]);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const colors = useSimColors();
 
   const width = size.width;
   const height = size.height;
@@ -167,7 +162,7 @@ export default function PolynomialRegression() {
       const predPy = cy - pred * (height / scale);
 
       /* Residual line */
-      ctx.strokeStyle = colors.residual;
+      ctx.strokeStyle = colors.subtle;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(px, py);
@@ -185,7 +180,7 @@ export default function PolynomialRegression() {
       ctx.lineWidth = 2;
       ctx.stroke();
     });
-  }, [points, coeffs, dragIdx, width, height, size, canvasRef]);
+  }, [points, coeffs, dragIdx, width, height, size, canvasRef, colors]);
 
   /* -------------------- Interaction -------------------- */
   const getCoords = (e: React.MouseEvent | React.TouchEvent) => {
@@ -287,7 +282,7 @@ export default function PolynomialRegression() {
               ref={canvasRef}
               width={size.width}
               height={size.height}
-              className="w-full bg-white rounded-lg cursor-crosshair touch-none border"
+              className="w-full bg-background rounded-lg cursor-crosshair touch-none border"
               onMouseDown={handleStart}
               onMouseMove={handleMove}
               onTouchStart={handleStart}

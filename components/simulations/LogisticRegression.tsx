@@ -11,7 +11,7 @@ import {
 import SimHeader from "./sim-header";
 import { Slider } from "@/components/ui/slider";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
-import { SIM_COLORS } from "@/lib/sim-theme";
+import { useSimColors } from "@/lib/sim-theme";
 
 export default function LogisticRegression() {
   const [hours, setHours] = useState(5.0);
@@ -25,13 +25,12 @@ export default function LogisticRegression() {
   const b0 = -4;
   const b1 = 0.8;
 
+  const simColors = useSimColors();
   const colors = {
-    ...SIM_COLORS,
-    gridLine: "#eee",
-    curve: "#3498db", // blue
-    success: "#2ecc71", // green
-    destructive: "#e74c3c", // red
-    dotOutline: "#fff",
+    ...simColors,
+    gridLine: simColors.grid,
+    curve: simColors.primary,
+    dotOutline: simColors.background,
   };
 
   // Math
@@ -89,7 +88,7 @@ export default function LogisticRegression() {
     ctx.strokeStyle = colors.dotOutline;
     ctx.lineWidth = 2;
     ctx.stroke();
-  }, [hours, probability, isPass, b0, size]);
+  }, [hours, probability, isPass, b0, size, simColors]);
 
   return (
     <div className="flex flex-col gap-6 mb-8 items-center w-full max-w-5xl mx-auto">
@@ -171,7 +170,7 @@ export default function LogisticRegression() {
           </div>
 
           {/* Canvas Graph */}
-          <div ref={containerRef} className="border rounded-lg p-4 bg-white">
+          <div ref={containerRef} className="border rounded-lg p-4 bg-background">
             <canvas
               ref={canvasRef}
               width={size.width}

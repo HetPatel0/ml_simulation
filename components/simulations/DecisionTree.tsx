@@ -9,6 +9,7 @@ import { CalloutBox } from "@/components/articles/components/CalloutBox";
 import { cn } from "@/lib/utils";
 import SimHeader from "./sim-header";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
+import { useSimColors } from "@/lib/sim-theme";
 import {
   accuracy,
   countStats,
@@ -84,6 +85,7 @@ export default function DecisionTree() {
     maxWidth: 640,
     aspectRatio: 1,
   });
+  const colors = useSimColors();
 
   const [dataset, setDataset] = useState<DatasetKind>("blobs");
   const [trainSeed, setTrainSeed] = useState(11);
@@ -152,7 +154,7 @@ export default function DecisionTree() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const { width, height } = size;
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = colors.background;
     ctx.fillRect(0, 0, width, height);
 
     const X = (x: number) => ((x + RANGE) / (2 * RANGE)) * width;
@@ -163,7 +165,7 @@ export default function DecisionTree() {
         const f = node.feature;
         drawRegions(node.left, { ...b, ...(f === 0 ? { x1: node.threshold } : { y1: node.threshold }) });
         drawRegions(node.right, { ...b, ...(f === 0 ? { x0: node.threshold } : { y0: node.threshold }) });
-        ctx.strokeStyle = "#0f172a";
+        ctx.strokeStyle = colors.foreground;
         ctx.lineWidth = 2;
         ctx.beginPath();
         if (f === 0) {
@@ -177,12 +179,12 @@ export default function DecisionTree() {
         return;
       }
       const leaf = node.kind === "leaf" ? node : null;
-      ctx.fillStyle = leaf ? CLASS_COLORS[leaf.prediction] : "#cbd5e1";
+      ctx.fillStyle = leaf ? CLASS_COLORS[leaf.prediction] : colors.grid;
       ctx.globalAlpha = 0.16;
       ctx.fillRect(X(b.x0), Y(b.y1), X(b.x1) - X(b.x0), Y(b.y0) - Y(b.y1));
       ctx.globalAlpha = 1;
       if (!leaf) {
-        ctx.strokeStyle = "#94a3b8";
+        ctx.strokeStyle = colors.muted;
         ctx.setLineDash([6, 4]);
         ctx.strokeRect(X(b.x0), Y(b.y1), X(b.x1) - X(b.x0), Y(b.y0) - Y(b.y1));
         ctx.setLineDash([]);
@@ -229,7 +231,7 @@ export default function DecisionTree() {
       ctx.arc(q.px, q.py, 10, 0, 2 * Math.PI);
       ctx.stroke();
     }
-  }, [tree, train, test, query, rules, selRule, shownSplits, splitIdx, size, toPx, canvasRef]);
+  }, [tree, train, test, query, rules, selRule, shownSplits, splitIdx, size, toPx, canvasRef, colors]);
 
   const onCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -405,7 +407,7 @@ export default function DecisionTree() {
                   }).join(" ")}
                   fill="none" stroke="#d97706" strokeWidth="2" strokeDasharray="5 3" strokeLinejoin="round" strokeLinecap="round"
                 />
-                <circle cx={8 + ((maxDepth - 1) / 7) * 184} cy={56 - accuracy(tree, test) * 48} r="4.5" fill="#d97706" stroke="#fff" strokeWidth="1.5" />
+                <circle cx={8 + ((maxDepth - 1) / 7) * 184} cy={56 - accuracy(tree, test) * 48} r="4.5" fill="#d97706" stroke="var(--background)" strokeWidth="1.5" />
               </svg>
               <div className="flex justify-between text-[10px] text-muted-foreground tabular-nums">
                 <span>depth 1</span>

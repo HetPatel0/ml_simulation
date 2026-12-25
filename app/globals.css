@@ -92,6 +92,14 @@ html.lenis body {
   --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.15);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
+  --sim-background: #ffffff;
+  --sim-foreground: #1e293b;
+  --sim-grid: #e2e8f0;
+  --sim-primary: #2563eb;
+  --sim-destructive: #ef4444;
+  --sim-success: #16a34a;
+  --sim-muted: #94a3b8;
+  --sim-subtle: rgba(0, 0, 0, 0.15);
 }
 
 .dark {
@@ -155,6 +163,14 @@ html.lenis body {
     0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.12),
     0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0.16);
   --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.2);
+  --sim-background: #09090b;
+  --sim-foreground: #e2e8f0;
+  --sim-grid: #27272a;
+  --sim-primary: #3b82f6;
+  --sim-destructive: #f87171;
+  --sim-success: #22c55e;
+  --sim-muted: #94a3b8;
+  --sim-subtle: rgba(255, 255, 255, 0.18);
 }
 
 

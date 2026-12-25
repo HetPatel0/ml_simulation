@@ -490,6 +490,336 @@ pipe.predict(X_new)                # no manual preprocessing here`,
       { label: "sklearn Model Persistence guide", url: "https://scikit-learn.org/stable/model_persistence.html" },
     ],
   },
+  "least-squares": {
+    slug: "least-squares",
+    title: "Least Squares Cheatsheet",
+    description: "Normal equations, QR/SVD solvers, residual checks, and outlier-safe alternatives.",
+    badge: "Regression",
+    image: "/images/regression/least-squares.webp",
+    hero: "/images/regression/least-squares.webp",
+    heroAspect: "aspect-[2816/1536]",
+    category: "regression",
+    articleSlug: "least-squares",
+    simSlug: "least-squares",
+    params: [
+      { name: "fit_intercept", type: "bool", default: "True", description: "Include a constant bias term b in y = mx + b.", impact: "Keep True unless inputs and target are already centered." },
+      { name: "positive", type: "bool", default: "False", description: "Constrain fitted weights to non-negative values (NNLS).", impact: "Useful for physical quantities like prices or concentrations." },
+      { name: "rcond", type: "float | None", default: "None", description: "Cutoff ratio for small singular values in np.linalg.lstsq.", impact: "Stabilizes rank-deficient design matrices during SVD." },
+      { name: "loss", type: "{linear,soft_l1,huber,cauchy}", default: "linear", description: "Loss shaping in scipy.optimize.least_squares for nonlinear problems.", impact: "Use soft_l1 or huber to dampen outlier pull." },
+    ],
+    snippet: {
+      title: "Ordinary least squares with NumPy & sklearn",
+      language: "python",
+      code: `import numpy as np
+from sklearn.linear_model import LinearRegression
+
+X = np.array([[1], [2], [3], [4], [5]])
+y = np.array([2.1, 4.0, 5.8, 8.1, 9.9])
+
+# Numerically stable SVD-based solver (preferred over inv(X.T @ X))
+model = LinearRegression(fit_intercept=True).fit(X, y)
+print(f"y = {model.coef_[0]:.3f}x + {model.intercept_:.3f}")
+
+# Direct NumPy SVD least squares
+X_design = np.column_stack([np.ones(len(X)), X])
+beta, residuals, rank, s = np.linalg.lstsq(X_design, y, rcond=None)`,
+    },
+    tips: [
+      "Use QR or SVD solvers (LinearRegression / np.linalg.lstsq) instead of inverting X^T X directly.",
+      "Inspect residuals against predictions — curved residuals mean linear least squares is missing a bend.",
+      "A single far-away outlier has quadratic leverage; test HuberRegressor if outliers are expected.",
+    ],
+    variants: [
+      { name: "Ordinary Least Squares (OLS)", api: "sklearn.linear_model.LinearRegression", bestFor: "Clean linear relationships with low collinearity", note: "Solved via LAPACK/SVD; exact closed-form minimum of SSE" },
+      { name: "NumPy SVD solver", api: "numpy.linalg.lstsq", bestFor: "Inspecting rank, singular values, and sum of squared residuals directly", note: "Safely handles singular or near-singular X without explicit inversion" },
+      { name: "Non-negative Least Squares", api: "LinearRegression(positive=True) / scipy.optimize.nnls", bestFor: "Mixture, signal, or budget weights that cannot be negative", note: "Uses scipy.optimize.nnls under the hood" },
+      { name: "Nonlinear Least Squares", api: "scipy.optimize.least_squares", bestFor: "Fitting curves like exponentials or Gaussians with custom residuals", note: "Supports bounds and robust loss functions (huber, soft_l1)" },
+      { name: "Huber / RANSAC", api: "sklearn.linear_model.{HuberRegressor, RANSACRegressor}", bestFor: "Datasets with heavy-tailed noise or corrupted measurements", note: "Huber switches from squared to linear penalty past epsilon" },
+    ],
+    vsOthers: [
+      { versus: "Gradient Descent", difference: "OLS computes the exact minimum in one matrix factorization; gradient descent iterates step by step and wins when data is too wide or huge to fit a factorization in memory." },
+      { versus: "Ridge / Lasso", difference: "OLS minimizes pure squared error with zero penalty. Ridge/Lasso add shrinkage to stabilize correlated features and cut test variance." },
+      { versus: "Absolute Error (LAD / Quantile)", difference: "Squaring errors gives a smooth closed form and penalizes big misses quadratically; absolute error (L1) resists outliers better but needs iterative optimization." },
+    ],
+    pitfalls: [
+      "Computing np.linalg.inv(X.T @ X) @ X.T @ y in production — ill-conditioned features blow up rounding error; use SVD or QR.",
+      "Letting one outlier dictate the slope — squaring residuals multiplies a 10x error into a 100x penalty.",
+      "Correlated features make X^T X nearly singular so coefficients swing wildly; switch to Ridge.",
+      "Comparing raw unstandardized coefficients across features with different units (e.g. sqft vs bedrooms).",
+    ],
+    sources: [
+      { label: "sklearn LinearRegression API", url: "https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html" },
+      { label: "NumPy linalg.lstsq reference", url: "https://numpy.org/doc/stable/reference/generated/numpy.linalg.lstsq.html" },
+      { label: "SciPy optimize.least_squares guide", url: "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html" },
+    ],
+  },
+  "kernel-trick": {
+    slug: "kernel-trick",
+    title: "Kernel Methods Cheatsheet",
+    description: "RBF, polynomial, and linear kernels, gamma tuning, and scaling rules for SVMs.",
+    badge: "Advanced",
+    image: "/images/other/kernel-trick.webp",
+    hero: "/article/other/kernel-trick.webp",
+    heroAspect: "aspect-[2752/1536]",
+    category: "advanced",
+    articleSlug: "kernel-trick",
+    simSlug: "kernel-trick",
+    params: [
+      { name: "kernel", type: "{linear,poly,rbf,sigmoid,precomputed}", default: "rbf", description: "Similarity function computing dot products in lifted space.", impact: "Start with rbf for curves; use linear if features are already high-dimensional (text)." },
+      { name: "gamma", type: "{scale,auto} | float", default: "scale", description: "Reach of each point for rbf, poly, and sigmoid kernels.", impact: "High gamma hugs points tightly and overfits; low gamma smooths the boundary." },
+      { name: "C", type: "float", default: "1.0", description: "Penalty on margin violations.", impact: "High C chases every training point; low C prefers a wider, smoother margin." },
+      { name: "degree", type: "int", default: "3", description: "Polynomial kernel degree when kernel='poly'.", impact: "Higher degrees model sharper curves with higher overfit risk." },
+      { name: "coef0", type: "float", default: "0.0", description: "Independent offset term in poly and sigmoid kernels.", impact: "Balances higher-order vs lower-order polynomial terms." },
+    ],
+    snippet: {
+      title: "Kernel SVC with scaling & grid search",
+      language: "python",
+      code: `from sklearn.model_selection import GridSearchCV
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+pipe = Pipeline([
+    ("scaler", StandardScaler()),
+    ("svc", SVC(kernel="rbf")),
+])
+
+grid = GridSearchCV(
+    pipe,
+    param_grid={"svc__C": [0.1, 1, 10, 100], "svc__gamma": ["scale", 0.1, 1]},
+    cv=5,
+)
+grid.fit(X_train, y_train)
+print("Best params:", grid.best_params_, "CV score:", round(grid.best_score_, 3))`,
+    },
+    tips: [
+      "Always place StandardScaler before an RBF or polynomial kernel so distances are fair across features.",
+      "Tune C and gamma together on a log grid (e.g. 0.01, 0.1, 1, 10, 100).",
+      "Try LinearSVC or SGDClassifier first when n > 50,000 or on sparse TF-IDF text.",
+    ],
+    variants: [
+      { name: "RBF (Gaussian) SVC", api: "sklearn.svm.SVC(kernel='rbf')", bestFor: "General nonlinear boundaries on small-to-medium tabular data", note: "Implicitly maps to infinite dimensions; gamma='scale' adapts to feature variance" },
+      { name: "Polynomial SVC", api: "sklearn.svm.SVC(kernel='poly', degree=3)", bestFor: "Known polynomial interactions without blowing up memory", note: "Tune coef0 alongside degree when degree > 1" },
+      { name: "Linear SVC", api: "sklearn.svm.LinearSVC / SVC(kernel='linear')", bestFor: "High-dimensional sparse data (text) or large n", note: "LinearSVC scales O(n) via liblinear instead of O(n²)-O(n³)" },
+      { name: "Kernel Ridge / Kernel PCA", api: "sklearn.kernel_ridge.KernelRidge / decomposition.KernelPCA", bestFor: "Kernelized ridge regression or nonlinear dimensionality reduction", note: "Dense Gram matrix of size n x n — watch RAM above ~20k rows" },
+      { name: "Kernel Approximations", api: "sklearn.kernel_approximation.RBFSampler / Nystroem", bestFor: "Approximate RBF speedups on large datasets paired with SGD/LinearSVC", note: "Maps data explicitly into randomized features in O(n) time" },
+    ],
+    vsOthers: [
+      { versus: "Explicit PolynomialFeatures", difference: "PolynomialFeatures materializes every expanded column in RAM; the kernel trick evaluates dot products directly, even for infinite-dimensional RBF." },
+      { versus: "Tree Ensembles (RF / GBDT)", difference: "Kernel SVMs draw smooth continuous boundaries and require feature scaling; trees draw axis-aligned splits, handle unscaled mixed tables, and scale better to huge row counts." },
+      { versus: "KNN", difference: "Both rely on point-to-point similarity, but SVC compresses the boundary to support vectors only while KNN keeps the entire training set at predict time." },
+    ],
+    pitfalls: [
+      "Skipping StandardScaler — one large-magnitude feature dominates ||x1 - x2||² and flattens the kernel.",
+      "Pushing gamma too high: training accuracy hits 100% while every point becomes its own tiny island on test data.",
+      "Running kernel SVC on 100k+ rows without subsampling or switching to LinearSVC / RBFSampler (O(n²)-O(n³) fit time).",
+      "Assuming SVC.predict_proba is fast or calibrated by default — probability=True runs internal 5-fold cross-validation.",
+    ],
+    sources: [
+      { label: "sklearn SVM User Guide", url: "https://scikit-learn.org/stable/modules/svm.html" },
+      { label: "sklearn RBF SVM Parameters example", url: "https://scikit-learn.org/stable/auto_examples/svm/plot_rbf_parameters.html" },
+      { label: "sklearn Kernel Approximation guide", url: "https://scikit-learn.org/stable/modules/kernel_approximation.html" },
+    ],
+  },
+  "what-is-ml": {
+    slug: "what-is-ml",
+    title: "ML Tasks & Tools Cheatsheet",
+    description: "Regression vs classification vs deep learning, task-to-estimator mapping, and starter snippets.",
+    badge: "Beginner",
+    image: "/article/beginner/what-is-ml-hero.webp",
+    hero: "/article/beginner/what-is-ml-hero.webp",
+    heroAspect: "aspect-[2/1]",
+    category: "beginner",
+    articleSlug: "what-is-ml",
+    simSlug: "linear-regression",
+    params: [
+      { name: "target (y)", type: "continuous | discrete", default: "required", description: "Shape of the answer you want to predict.", impact: "Numbers point to regression; categories point to classification." },
+      { name: "loss / criterion", type: "MSE | log_loss", default: "task-dependent", description: "How training measures wrongness on each prediction.", impact: "MSE penalizes numeric distance; log loss penalizes confident wrong probabilities." },
+      { name: "threshold", type: "float", default: "0.5", description: "Probability cutoff turning P(y=1|x) into a class label.", impact: "Lower to catch more positives (recall); raise to reduce false alarms (precision)." },
+      { name: "lr", type: "float", default: "0.01", description: "Optimizer step size in PyTorch / SGD loops.", impact: "Too large diverges; too small stalls training." },
+    ],
+    snippet: {
+      title: "Same table, regression vs classification",
+      language: "python",
+      code: `from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.model_selection import train_test_split
+
+# [hours_studied, sleep_hours]
+X = [[1, 8], [2, 7], [3, 7], [4, 6], [5, 6], [6, 5], [7, 5], [8, 4]]
+scores = [42, 48, 56, 63, 71, 78, 86, 91]  # number -> regression
+passed = [0, 0, 0, 1, 1, 1, 1, 1]           # category -> classification
+
+score_model = LinearRegression().fit(X, scores)
+pass_model = LogisticRegression().fit(X, passed)
+
+print("Predicted score:", round(score_model.predict([[5, 6]])[0], 1))
+print("Pass probability:", round(pass_model.predict_proba([[5, 6]])[0, 1], 2))`,
+    },
+    tips: [
+      "Judge a model by the target it predicts, not its name — LogisticRegression is a classifier.",
+      "Always build a trivial baseline (DummyRegressor / DummyClassifier) before trying complex models.",
+      "Start tabular problems with pandas + scikit-learn; reach for PyTorch when inputs are images, audio, text, or need custom layers.",
+    ],
+    variants: [
+      { name: "Regression", api: "LinearRegression / Ridge / HistGradientBoostingRegressor", bestFor: "Predicting numbers (price, temperature, demand, score)", note: "Evaluate with MAE, RMSE, or R² on held-out rows" },
+      { name: "Classification", api: "LogisticRegression / RandomForestClassifier", bestFor: "Predicting discrete labels (pass/fail, spam/ham, class)", note: "Outputs probabilities via predict_proba; tune threshold to match error cost" },
+      { name: "Unsupervised / Clustering", api: "KMeans / DBSCAN / PCA", bestFor: "Finding groups or compressing features when no y labels exist", note: "No ground-truth target column; validate with domain checks and silhouette/elbow" },
+      { name: "Deep Learning", api: "torch.nn.Module + DataLoader + AdamW", bestFor: "Unstructured data (images, audio, text) or custom architectures", note: "You write the forward pass, loss, zero_grad(), backward(), and step()" },
+    ],
+    vsOthers: [
+      { versus: "Classical ML vs Deep Learning", difference: "Regression and classification describe the job; deep learning describes neural-network machinery that can do either job. On small/medium clean tables, tree ensembles and linear models usually beat neural nets on speed and accuracy." },
+      { versus: "pandas vs scikit-learn", difference: "pandas inspects and cleans tables in memory; scikit-learn fits estimators, pipelines, and metrics. Keep data cleaning reproducible inside a Pipeline where possible." },
+      { versus: "FastAPI vs PyTorch", difference: "PyTorch trains and runs neural models; FastAPI exposes an HTTP endpoint so other apps can call your already-trained model." },
+    ],
+    pitfalls: [
+      "Treating Logistic Regression as regression because of the word in its name.",
+      "Reaching for PyTorch on a 500-row CSV before testing Linear/LogisticRegression or HistGradientBoosting.",
+      "Reporting training error instead of held-out validation error.",
+      "Using raw accuracy on imbalanced classes (e.g. 99% accuracy by always predicting 'not fraud').",
+    ],
+    sources: [
+      { label: "sklearn Choosing the right estimator", url: "https://scikit-learn.org/stable/machine_learning_map.html" },
+      { label: "sklearn Supervised Learning guide", url: "https://scikit-learn.org/stable/supervised_learning.html" },
+      { label: "PyTorch Quickstart tutorial", url: "https://pytorch.org/tutorials/beginner/basics/quickstart_tutorial.html" },
+    ],
+  },
+  "first-project": {
+    slug: "first-project",
+    title: "First ML API Project Cheatsheet",
+    description: "venv setup, pandas cleaning, train_test_split, joblib/pickle saving, and FastAPI serving.",
+    badge: "Beginner",
+    image: "/article/beginner/first-project-hero.webp",
+    hero: "/article/beginner/first-project-hero.webp",
+    heroAspect: "aspect-video",
+    category: "beginner",
+    articleSlug: "first-project",
+    simSlug: "linear-regression",
+    params: [
+      { name: "test_size", type: "float | int", default: "0.2", description: "Fraction (or count) of rows held out in train_test_split.", impact: "Too small gives noisy evaluation; 0.2 is a common starter split." },
+      { name: "random_state", type: "int | None", default: "None", description: "Seed controlling the random train/test shuffle.", impact: "Pin an integer (e.g. 42) so experiments stay reproducible." },
+      { name: "fit_intercept", type: "bool", default: "True", description: "Whether LinearRegression learns a baseline offset.", impact: "Leave True unless data is centered or domain requires passing through zero." },
+      { name: "errors", type: "{raise,coerce}", default: "raise", description: "How pd.to_numeric handles malformed strings in numeric columns.", impact: "Use errors='coerce' to turn bad text into NaN before dropna/imputing." },
+    ],
+    snippet: {
+      title: "Train, save with joblib, and serve via FastAPI",
+      language: "python",
+      code: `# train.py
+import joblib, pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+df = pd.read_csv("clean_data.csv")
+X_train, X_test, y_train, y_test = train_test_split(
+    df[["sleep_hours"]], df["coffees"], test_size=0.2, random_state=42
+)
+model = LinearRegression().fit(X_train, y_train)
+joblib.dump(model, "model.joblib")
+
+# app.py (run: uvicorn app:app --reload)
+from fastapi import FastAPI
+app = FastAPI()
+served_model = joblib.load("model.joblib")
+
+@app.get("/predict")
+def predict(sleep_hours: float):
+    row = pd.DataFrame({"sleep_hours": [sleep_hours]})
+    return {"predicted_coffees": round(float(served_model.predict(row)[0]), 1)}`,
+    },
+    tips: [
+      "Always isolate dependencies in a project .venv before installing pandas, scikit-learn, and fastapi.",
+      "Wrap any scalers or imputers with the model inside a scikit-learn Pipeline so serving applies identical transforms.",
+      "Pass a DataFrame with matching training column names at inference time to avoid feature-name warnings.",
+    ],
+    variants: [
+      { name: "Minimal script + joblib", api: "joblib.dump(model, 'model.joblib')", bestFor: "First local prototype on clean numeric tables", note: "Prefer joblib over raw pickle for large NumPy arrays" },
+      { name: "Pipeline artifact", api: "joblib.dump(pipeline, 'pipe.joblib')", bestFor: "Any project with scaling, encoding, or missing-value imputation", note: "Prevents train/serve skew and data leakage" },
+      { name: "FastAPI GET / POST endpoint", api: "fastapi.FastAPI + pydantic.BaseModel", bestFor: "Multi-feature JSON requests with automatic /docs validation", note: "Use POST with a Pydantic schema once you have >1 feature" },
+      { name: "Batch prediction script", api: "python predict_batch.py input.csv output.csv", bestFor: "Nightly scoring jobs where an HTTP server isn't needed", note: "Simpler to operate than an API when predictions aren't real-time" },
+    ],
+    vsOthers: [
+      { versus: "Training vs Serving", difference: "Training (train.py) fits parameters on historical data and saves an artifact once; serving (app.py) loads that artifact at startup and answers requests without retraining." },
+      { versus: "CSV vs pandas vs Data Warehouse", difference: "CSV is an interchange file; pandas is an in-memory Python workbench; a data warehouse (SQL) stores shared, queryable tables at scale." },
+      { versus: "pickle vs joblib", difference: "Both serialize Python objects (and share the same untrusted-file security warning); joblib handles large NumPy arrays inside sklearn models more efficiently." },
+    ],
+    pitfalls: [
+      "Loading pickle/joblib files from untrusted sources — deserialization can execute arbitrary code.",
+      "Calling scaler.fit_transform on the entire CSV before train_test_split (leaks test statistics).",
+      "Forgetting to restart uvicorn after rerunning train.py — the server still holds the old model in memory.",
+      "Passing a mismatched feature name or wrong column order to model.predict().",
+    ],
+    sources: [
+      { label: "sklearn train_test_split API", url: "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html" },
+      { label: "FastAPI First Steps", url: "https://fastapi.tiangolo.com/tutorial/first-steps/" },
+      { label: "pandas User Guide: 10 minutes to pandas", url: "https://pandas.pydata.org/docs/user_guide/10min.html" },
+    ],
+  },
+  "good-vs-bad-models": {
+    slug: "good-vs-bad-models",
+    title: "Overfitting & Regularization Cheatsheet",
+    description: "Validation splits, bias-variance checks, baselines, and L1/L2/ElasticNet regularization.",
+    badge: "Beginner",
+    image: "/article/beginner/good-vs-bad-hero.webp",
+    hero: "/article/beginner/good-vs-bad-hero.webp",
+    heroAspect: "aspect-[2/1]",
+    category: "beginner",
+    articleSlug: "good-vs-bad-models",
+    simSlug: "polynomial-regression",
+    params: [
+      { name: "degree", type: "int", default: "2", description: "PolynomialFeatures degree controlling curve flexibility.", impact: "Too low underfits; too high memorizes noise on training rows." },
+      { name: "alpha", type: "float", default: "1.0", description: "Regularization penalty strength in Ridge, Lasso, and ElasticNet.", impact: "Higher alpha shrinks weights harder; too high causes underfitting." },
+      { name: "l1_ratio", type: "float", default: "0.5", description: "ElasticNet blend between L1 (1.0) and L2 (0.0) penalties.", impact: "Balances sparse feature dropping (L1) with correlated-feature stability (L2)." },
+      { name: "cv", type: "int", default: "5", description: "Number of folds in cross_val_score / RidgeCV.", impact: "Uses multiple train/val splits so tuning doesn't overfit one split." },
+    ],
+    snippet: {
+      title: "Compare baseline, complexity, and Ridge/Lasso/ElasticNet",
+      language: "python",
+      code: `from sklearn.dummy import DummyRegressor
+from sklearn.linear_model import ElasticNet, Lasso, Ridge
+from sklearn.metrics import mean_squared_error
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+baseline = DummyRegressor(strategy="mean").fit(X_train, y_train)
+print("Baseline MSE:", round(mean_squared_error(y_val, baseline.predict(X_val)), 2))
+
+for name, est in [
+    ("Ridge", Ridge(alpha=1.0)),
+    ("Lasso", Lasso(alpha=0.05, max_iter=100_000)),
+    ("ElasticNet", ElasticNet(alpha=0.05, l1_ratio=0.5, max_iter=100_000)),
+]:
+    pipe = make_pipeline(PolynomialFeatures(15, include_bias=False), StandardScaler(), est)
+    pipe.fit(X_train, y_train)
+    print(name, "val MSE:", round(mean_squared_error(y_val, pipe.predict(X_val)), 2))`,
+    },
+    tips: [
+      "Keep a final test set untouched until every degree, model, and alpha choice is finished.",
+      "Always place StandardScaler before Ridge, Lasso, or ElasticNet so penalties treat features fairly.",
+      "Check both train and validation scores: both high = underfit, train low & val high = overfit.",
+    ],
+    variants: [
+      { name: "Dummy Baseline", api: "sklearn.dummy.{DummyRegressor, DummyClassifier}", bestFor: "Sanity-checking whether a real model beats predicting the mean/majority", note: "Any useful model should beat this on validation data" },
+      { name: "Ridge (L2)", api: "sklearn.linear_model.Ridge / RidgeCV", bestFor: "Shrinking large weights smoothly when features are correlated", note: "RidgeCV tunes alpha efficiently using generalized CV" },
+      { name: "Lasso (L1)", api: "sklearn.linear_model.Lasso / LassoCV", bestFor: "Driving weak feature weights to exact zero for sparsity", note: "Raise max_iter if ConvergenceWarning appears" },
+      { name: "ElasticNet", api: "sklearn.linear_model.ElasticNet / ElasticNetCV", bestFor: "Combining L1 sparsity with L2 stability on correlated groups", note: "Tune alpha and l1_ratio together" },
+      { name: "Cross-validation", api: "sklearn.model_selection.cross_val_score", bestFor: "Reliable validation scores on small-to-medium datasets", note: "Pass the whole Pipeline so scaling stays inside each fold" },
+    ],
+    vsOthers: [
+      { versus: "Underfitting vs Overfitting", difference: "Underfitting means the model is too rigid to learn the pattern (high train & high val error). Overfitting means it memorized noise (near-zero train error, high val error)." },
+      { versus: "Validation set vs Test set", difference: "Use validation/CV to pick hyperparameters and degrees; check the untouched test set once at the very end so choices don't leak test information." },
+      { versus: "L1 (Lasso) vs L2 (Ridge)", difference: "L1 adds |w| and zeroes out coefficients; L2 adds w² and shrinks weights smoothly while keeping correlated features balanced." },
+    ],
+    pitfalls: [
+      "Tuning degree or alpha repeatedly against the test set — the test set silently becomes training feedback.",
+      "Applying L1/L2 penalties without StandardScaler — large-scale features get penalized less than small-scale ones.",
+      "Assuming L1 zeroed weights prove a feature is useless when correlated features can swap who gets zeroed.",
+      "Celebrating a high R² or low MSE without comparing against a DummyRegressor baseline.",
+    ],
+    sources: [
+      { label: "sklearn Cross-validation guide", url: "https://scikit-learn.org/stable/modules/cross_validation.html" },
+      { label: "sklearn Underfitting vs Overfitting example", url: "https://scikit-learn.org/stable/auto_examples/model_selection/plot_underfitting_overfitting.html" },
+      { label: "sklearn Ridge, Lasso & ElasticNet guide", url: "https://scikit-learn.org/stable/modules/linear_model.html" },
+    ],
+  },
 };
 
 export const cheatsheetMetadata: Record<string, { title: string; description: string }> =

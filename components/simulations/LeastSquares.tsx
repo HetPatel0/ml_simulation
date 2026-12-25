@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import SimHeader from "./sim-header";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
-import { SIM_COLORS, canvasPoint } from "@/lib/sim-theme";
+import { useSimColors, canvasPoint } from "@/lib/sim-theme";
 
 interface Point {
   x: number;
@@ -23,7 +23,7 @@ export default function LeastSquares() {
   const width = size.width;
   const height = size.height;
 
-  const colors = SIM_COLORS;
+  const colors = useSimColors();
 
   // Regression Logic
   const calculateRegression = useCallback(() => {
@@ -133,7 +133,7 @@ export default function LeastSquares() {
       ctx.arc(p.x, height - p.y, 6, 0, Math.PI * 2);
       ctx.fill();
     });
-  }, [points, stats, width, height, size]);
+  }, [points, stats, width, height, size, colors]);
 
   useEffect(() => {
     setStats(calculateRegression());
@@ -213,7 +213,7 @@ export default function LeastSquares() {
           </CardContent>
         </Card>
       </div>
-      <Card className="w-full overflow-hidden border-2 border-dashed bg-white">
+      <Card className="w-full overflow-hidden border-2 border-dashed bg-background">
         <div ref={containerRef} className="relative w-full flex justify-center bg-[url('/grid-pattern.svg')]">
           <canvas
             ref={canvasRef}

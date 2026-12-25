@@ -14,3 +14,4 @@ export * from "./resource-audio";
 export * from "./dynamic-content";
 export * from "./article-sources";
 export * from "./resources";
+export * from "./model-comparison";

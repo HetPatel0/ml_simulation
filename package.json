@@ -6,6 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "lint": "eslint",
+    "test:sync": "node scripts/verify-agent-readiness.mjs --sync-only",
     "test:agent": "node scripts/verify-agent-readiness.mjs",
     "audio:resources": "node scripts/generate-resource-audio.mjs",
     "audio:list": "node scripts/generate-article-audio.mjs --list",
