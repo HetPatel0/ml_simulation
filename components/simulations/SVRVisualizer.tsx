@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import SimHeader from "./sim-header";
+import { useSimColors } from "@/lib/sim-theme";
 
 type KernelType = "rbf" | "poly" | "linear";
 
@@ -30,6 +31,7 @@ export default function SVRVisualizer() {
     aspectRatio: 16 / 10,
     minHeight: 320,
   });
+  const colors = useSimColors();
 
   /* ---------- Persistent model state ---------- */
   const pointsRef = useRef<Point[]>([]);
@@ -107,7 +109,7 @@ export default function SVRVisualizer() {
 
     const { width, height } = size;
 
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = colors.background;
     ctx.fillRect(0, 0, width, height);
 
     const cx = width / 2;
@@ -131,7 +133,7 @@ export default function SVRVisualizer() {
     ctx.fill();
 
     // Prediction curve
-    ctx.strokeStyle = "#2563eb";
+    ctx.strokeStyle = colors.primary;
     ctx.lineWidth = 2;
     ctx.beginPath();
     for (let i = 0; i <= width; i += 4) {
@@ -149,10 +151,10 @@ export default function SVRVisualizer() {
 
       ctx.beginPath();
       ctx.arc(px, py, err > epsilon ? 6 : 4, 0, Math.PI * 2);
-      ctx.fillStyle = err > epsilon ? "#dc2626" : "#6b7280";
+      ctx.fillStyle = err > epsilon ? colors.destructive : colors.muted;
       ctx.fill();
     });
-  }, [size, predict, epsilon]);
+  }, [size, predict, epsilon, colors]);
 
   /* ---------- Init (ONCE) ---------- */
   useEffect(() => {
@@ -345,7 +347,7 @@ export default function SVRVisualizer() {
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
               onTouchEnd={endDrag}
-              className="w-full rounded-lg border bg-white cursor-crosshair touch-none"
+              className="w-full rounded-lg border bg-background cursor-crosshair touch-none"
             />
             <p className="mt-2 text-center text-xs text-muted-foreground">
               Click to add · drag a point to move it · right-click a point to delete it

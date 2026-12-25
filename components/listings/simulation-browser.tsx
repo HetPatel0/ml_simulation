@@ -6,15 +6,9 @@ import {
   type BrowserCategory,
   type BrowserItem,
 } from "@/components/listings/content-browser";
+import type { SimulationListing } from "@/lib/metadata";
 
-export interface Simulation {
-  id: string;
-  title: string;
-  description: string;
-  image: string;
-  badge: string;
-  category: "regression" | "classification" | "clustering" | "testing" | "other";
-}
+export type Simulation = SimulationListing;
 
 const CATEGORIES: BrowserCategory[] = [
   { value: "regression", title: "Regression" },

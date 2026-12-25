@@ -231,3 +231,292 @@ export const articleMetadata: Record<
     author: "Keval Kansagra",
   },
 };
+
+export interface ArticleListing {
+  id: string;
+  title: string;
+  description: string;
+  image: string;
+  badge: string;
+  readingTime?: number;
+  category:
+    | "beginner"
+    | "regression"
+    | "classification"
+    | "clustering"
+    | "testing"
+    | "tuning"
+    | "cleaning"
+    | "other";
+}
+
+export const articleListings: ArticleListing[] = [
+  {
+    id: "what-is-ml",
+    title: "Regression, Classification, and Deep Learning",
+    description:
+      "What is a model, what does the answer shape mean, and where does deep learning fit?",
+    image: "/article/beginner/what-is-ml-hero.webp",
+    badge: "Beginner",
+    category: "beginner",
+    readingTime: articleReadingTime["what-is-ml"],
+  },
+  {
+    id: "first-project",
+    title: "From Messy CSV to Working Prediction API",
+    description:
+      "Use venv, pandas, scikit-learn, and FastAPI to build a local prediction service.",
+    image: "/article/beginner/first-project-hero.webp",
+    badge: "Beginner",
+    category: "beginner",
+    readingTime: articleReadingTime["first-project"],
+  },
+  {
+    id: "good-vs-bad-models",
+    title: "Your Model Is Cheating",
+    description:
+      "Find the sweet spot between underfitting, overfitting, and too much model wiggle.",
+    image: "/article/beginner/good-vs-bad-hero.webp",
+    badge: "Beginner",
+    category: "beginner",
+    readingTime: articleReadingTime["good-vs-bad-models"],
+  },
+  {
+    id: "gradient-descent",
+    title: "Gradient Descent",
+    description:
+      "Visualize how gradient descent optimizes models by minimizing a loss function",
+    image: "/images/regression/gradient-descent.webp",
+    badge: "Regression",
+    category: "regression",
+    readingTime: articleReadingTime["gradient-descent"],
+  },
+  {
+    id: "linear-regression",
+    title: "Linear Regression",
+    description:
+      "Interactive exploration of linear regression, least squares fitting, and model behavior",
+    image: "/images/regression/linear-regression.webp",
+    badge: "Regression",
+    category: "regression",
+    readingTime: articleReadingTime["linear-regression"],
+  },
+  {
+    id: "least-squares",
+    title: "Least Squares Method",
+    description:
+      "Understand the mathematical foundation of ordinary least squares regression and how it finds the best-fit line",
+    image: "/images/regression/least-squares.webp",
+    badge: "Regression",
+    category: "regression",
+    readingTime: articleReadingTime["least-squares"],
+  },
+  {
+    id: "polynomial-regression",
+    title: "Polynomial Regression",
+    description:
+      "Understand how polynomial features allow regression models to fit non-linear patterns",
+    image: "/images/regression/polynomial-regression.webp",
+    badge: "Regression",
+    category: "regression",
+    readingTime: articleReadingTime["polynomial-regression"],
+  },
+  {
+    id: "svr",
+    title: "Support Vector Regression",
+    description:
+      "Explore SVR concepts including epsilon tubes, margins, and support vectors",
+    image: "/images/regression/svr.webp",
+    badge: "Regression",
+    category: "regression",
+    readingTime: articleReadingTime["svr"],
+  },
+  {
+    id: "logistic-regression",
+    title: "Logistic Regression",
+    description:
+      "Visual and interactive guide to binary classification, sigmoid functions, and decision boundaries",
+    image: "/images/classification/logistic-regression.webp",
+    badge: "Classification",
+    category: "classification",
+    readingTime: articleReadingTime["logistic-regression"],
+  },
+  {
+    id: "decision-trees",
+    title: "Decision Trees",
+    description:
+      "Learn how trees split data with impurity measures, pruning, and flowchart-like rules",
+    image: "/images/classification/decision-tree-v2.webp",
+    badge: "Classification",
+    category: "classification",
+    readingTime: articleReadingTime["decision-trees"],
+  },
+  {
+    id: "k-nearest-neighbors",
+    title: "K-Nearest Neighbors",
+    description:
+      "Distance-based classification with local voting, feature scaling, and choosing the right k",
+    image: "/images/classification/k-nearest-neighbors-v2.webp",
+    badge: "Classification",
+    category: "classification",
+    readingTime: articleReadingTime["k-nearest-neighbors"],
+  },
+  {
+    id: "naive-bayes",
+    title: "Naive Bayes",
+    description:
+      "Probability-driven classification with Bayes' theorem, priors, and smoothing",
+    image: "/images/classification/naive-bayes-v2.webp",
+    badge: "Classification",
+    category: "classification",
+    readingTime: articleReadingTime["naive-bayes"],
+  },
+  {
+    id: "pipeline",
+    title: "How sklearn Pipelines Work",
+    description:
+      "How fit_transform chaining prevents leakage and how one object ships preprocessing and model to production.",
+    image: "/article/other/pipeline-hero.webp",
+    badge: "Workflow",
+    category: "other",
+    readingTime: articleReadingTime["pipeline"],
+  },
+  {
+    id: "kernel-trick",
+    title: "Kernel Methods",
+    description:
+      "Visualize how kernel tricks transform data into higher-dimensional spaces",
+    image: "/images/other/kernel-trick.webp",
+    badge: "Advanced",
+    category: "other",
+    readingTime: articleReadingTime["kernel-trick"],
+  },
+];
+
+export interface SimulationListing {
+  id: string;
+  title: string;
+  description: string;
+  image: string;
+  badge: string;
+  category: "regression" | "classification" | "clustering" | "testing" | "other";
+}
+
+export const simulationListings: SimulationListing[] = [
+  {
+    id: "gradient-descent",
+    title: "Gradient Descent",
+    description:
+      "Visualize how gradient descent optimization algorithm finds the minimum of a function",
+    image: "/images/regression/gradient-descent.webp",
+    badge: "Regression",
+    category: "regression",
+  },
+  {
+    id: "least-squares",
+    title: "Least Squares",
+    description:
+      "Interactive demonstration of the least squares method for linear regression",
+    image: "/images/regression/least-squares.webp",
+    badge: "Regression",
+    category: "regression",
+  },
+  {
+    id: "linear-regression",
+    title: "Linear Regression Interactive",
+    description:
+      "Build intuition for linear regression with interactive data points",
+    image: "/images/regression/linear-regression.webp",
+    badge: "Regression",
+    category: "regression",
+  },
+  {
+    id: "polynomial-regression",
+    title: "Polynomial Regression",
+    description: "Explore how polynomial features can fit non-linear patterns",
+    image: "/images/regression/polynomial-regression.webp",
+    badge: "Regression",
+    category: "regression",
+  },
+  {
+    id: "logistic-regression",
+    title: "Logistic Regression",
+    description: "Understanding binary classification with logistic regression",
+    image: "/images/classification/logistic-regression.webp",
+    badge: "Classification",
+    category: "classification",
+  },
+  {
+    id: "logistic-function",
+    title: "Logistic Function Visualizer",
+    description: "Visualize the sigmoid function and decision boundaries",
+    image: "/images/classification/logistic-function.webp",
+    badge: "Classification",
+    category: "classification",
+  },
+  {
+    id: "logistic-training",
+    title: "Logistic Training Simulation",
+    description: "Step-by-step training process of logistic regression",
+    image: "/images/classification/logistic-training.webp",
+    badge: "Classification",
+    category: "classification",
+  },
+  {
+    id: "k-nearest-neighbors",
+    title: "K-Nearest Neighbors Playground",
+    description: "Click anywhere and watch the k closest points vote on its label",
+    image: "/images/classification/knn-sim.webp",
+    badge: "Classification",
+    category: "classification",
+  },
+  {
+    id: "decision-trees",
+    title: "Decision Tree Playground",
+    description: "Watch one tree grow split by split, then feel overfitting",
+    image: "/images/classification/decision-tree-v2.webp",
+    badge: "Classification",
+    category: "classification",
+  },
+  {
+    id: "naive-bayes",
+    title: "Naive Bayes Detective",
+    description: "Stack word clues and watch posterior odds move",
+    image: "/images/classification/ham-or-spam.webp",
+    badge: "Classification",
+    category: "classification",
+  },
+  {
+    id: "naive-bayes-gaussian",
+    title: "Gaussian Naive Bayes",
+    description: "Drag class blobs and watch the boundary follow the math",
+    image: "/images/classification/gaussian-naive-bayes.webp",
+    badge: "Classification",
+    category: "classification",
+  },
+  {
+    id: "kernel-trick",
+    title: "Kernel Trick Visualizer",
+    description: "See how kernel methods transform data into higher dimensions",
+    image: "/images/other/kernel-trick.webp",
+    badge: "Advanced",
+    category: "other",
+  },
+  {
+    id: "svr-visualizer",
+    title: "Support Vector Regression",
+    description: "Understand SVR with epsilon tubes and support vectors",
+    image: "/images/regression/svr.webp",
+    badge: "Regression",
+    category: "regression",
+  },
+  {
+    id: "svr-kernel-lift",
+    title: "SVR Kernel Lift",
+    description:
+      "See how SVR lifts non-linear regression data into a space where a flat plane can fit.",
+    image: "/images/regression/svr-kernel-lift.webp",
+    badge: "Kernel Geometry",
+    category: "regression",
+  },
+];

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import SimHeader from "./sim-header";
 import { Button } from "@/components/ui/button";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
+import { useSimColors } from "@/lib/sim-theme";
 
 type DataPoint = { x: number; y: number };
 type LogEntry = {
@@ -57,6 +58,8 @@ export default function LogisticTrainingSim() {
     maxWidth: 600,
     aspectRatio: 12 / 7,
   });
+  const colors = useSimColors();
+  const colorsRef = useRef(colors);
 
   // Simulation State Refs (Mutable for animation loop)
   const dataRef = useRef<DataPoint[]>([]);
@@ -93,6 +96,7 @@ export default function LogisticTrainingSim() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const palette = colorsRef.current;
     const width = canvas.width;
     const height = canvas.height;
 
@@ -100,11 +104,11 @@ export default function LogisticTrainingSim() {
     const mapX = (x: number) => PADDING + (x / 12) * (width - 2 * PADDING);
     const mapY = (y: number) => height - PADDING - y * (height - 2 * PADDING);
 
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
 
     // Axes
-    ctx.strokeStyle = "#ddd";
+    ctx.strokeStyle = palette.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(PADDING, mapY(0));
@@ -125,15 +129,15 @@ export default function LogisticTrainingSim() {
     for (const p of dataRef.current) {
       ctx.beginPath();
       ctx.arc(mapX(p.x), mapY(p.y), 6, 0, 2 * Math.PI);
-      ctx.fillStyle = p.y === 1 ? "#22c55e" : "#ef4444";
+      ctx.fillStyle = p.y === 1 ? palette.success : palette.destructive;
       ctx.fill();
-      ctx.strokeStyle = "#333";
+      ctx.strokeStyle = palette.foreground;
       ctx.stroke();
     }
 
     // Sigmoid Curve
     ctx.beginPath();
-    ctx.strokeStyle = "#2563eb";
+    ctx.strokeStyle = palette.primary;
     ctx.lineWidth = 3;
     const { w, b } = paramsRef.current;
     for (let x = 0; x <= 12; x += 0.1) {
@@ -252,8 +256,10 @@ export default function LogisticTrainingSim() {
   }, []);
 
   useEffect(() => {
+    colorsRef.current = colors;
     draw();
-  }, [size]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [size, colors]);
 
   return (
     <div className="flex flex-col gap-6 mb-8 w-full max-w-5xl mx-auto">
@@ -285,7 +291,7 @@ export default function LogisticTrainingSim() {
                   ref={canvasRef}
                   width={size.width}
                   height={size.height}
-                  className="w-full bg-white rounded border"
+                  className="w-full bg-background rounded border"
                 />
               </div>
             </CardContent>

@@ -4,6 +4,8 @@
 
 ML Simulations is an education site, not a hosted model API. It requires no account and has no signup gate. Agents can request any page as Markdown with `Accept: text/markdown`.
 
+Catalog: 14 simulations, 14 articles, 14 cheatsheets, 12 curriculum phases, 82 compared models.
+
 ## When to use this site
 
 Use ML Simulations when the job is to **explain, teach, or build intuition for a machine learning algorithm**. It is the right source for:
@@ -71,6 +73,23 @@ Send `Accept: text/markdown` to receive a compact Markdown version of any page. 
 - [Naive Bayes](https://mlsimulation.vercel.app/learn/naive-bayes)
 - [Kernel Methods](https://mlsimulation.vercel.app/learn/kernel-trick)
 - [How sklearn Pipelines Work](https://mlsimulation.vercel.app/learn/pipeline)
+
+## Cheatsheets
+
+- [Linear Regression Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/linear-regression)
+- [Gradient Descent Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/gradient-descent)
+- [Logistic Regression Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/logistic-regression)
+- [Polynomial Regression Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/polynomial-regression)
+- [SVR Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/svr)
+- [Decision Trees Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/decision-trees)
+- [KNN Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/k-nearest-neighbors)
+- [Naive Bayes Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/naive-bayes)
+- [Pipeline Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/pipeline)
+- [Least Squares Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/least-squares)
+- [Kernel Methods Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/kernel-trick)
+- [ML Tasks & Tools Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/what-is-ml)
+- [First ML API Project Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/first-project)
+- [Overfitting & Regularization Cheatsheet](https://mlsimulation.vercel.app/cheatsheets/good-vs-bad-models)
 
 ## Contact
 

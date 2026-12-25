@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { MathBlock } from "@/components/articles/components/MathBlock";
 import SimHeader from "./sim-header";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
+import { useSimColors } from "@/lib/sim-theme";
 
 type Label = 0 | 1 | 2 | 3;
 type Pt = { x: number; y: number; label: Label; test?: boolean };
@@ -19,11 +20,7 @@ type Weighting = "uniform" | "distance";
 const RANGE = 7; // data space is [-RANGE, RANGE] on both axes
 const CLASS_COLORS = ["#ef4444", "#2563eb", "#22c55e", "#a855f7"];
 const CLASS_NAMES = ["Red", "Blue", "Green", "Purple"];
-const COLORS = {
-  background: "#ffffff",
-  grid: "#e2e8f0",
-  query: "#d97706", // amber-600
-};
+const QUERY_COLOR = "#d97706"; // amber-600
 const GRID = 40; // heatmap resolution
 const K_STEPS = [1, 3, 5, 7, 9, 11, 13, 15];
 
@@ -165,6 +162,7 @@ export default function KNearestNeighbors() {
     maxWidth: 640,
     aspectRatio: 1,
   });
+  const colors = useSimColors();
   const [seed, setSeed] = useState(42);
   const [groups, setGroups] = useState(2);
   const [k, setK] = useState(5);
@@ -267,7 +265,7 @@ export default function KNearestNeighbors() {
     if (!ctx) return;
     const { width, height } = size;
 
-    ctx.fillStyle = COLORS.background;
+    ctx.fillStyle = colors.background;
     ctx.fillRect(0, 0, width, height);
 
     // Boundary wash first (under everything).
@@ -284,7 +282,7 @@ export default function KNearestNeighbors() {
       ctx.globalAlpha = 1;
     }
 
-    ctx.strokeStyle = COLORS.grid;
+    ctx.strokeStyle = colors.grid;
     ctx.lineWidth = 1;
     for (let i = 0; i <= width; i += Math.max(20, width / 14)) {
       ctx.beginPath();
@@ -337,7 +335,7 @@ export default function KNearestNeighbors() {
       ctx.fill();
       ctx.globalAlpha = 1;
       if (isNeighbor) {
-        ctx.strokeStyle = COLORS.query;
+        ctx.strokeStyle = QUERY_COLOR;
         ctx.lineWidth = 2;
         ctx.stroke();
       }
@@ -346,17 +344,17 @@ export default function KNearestNeighbors() {
     if (query) {
       const q = toPx(query.x, query.y);
       // Hollow amber ring + solid center dot — reads cleanly at any zoom.
-      ctx.strokeStyle = COLORS.query;
+      ctx.strokeStyle = QUERY_COLOR;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(q.px, q.py, 10, 0, 2 * Math.PI);
       ctx.stroke();
-      ctx.fillStyle = COLORS.query;
+      ctx.fillStyle = QUERY_COLOR;
       ctx.beginPath();
       ctx.arc(q.px, q.py, 3.5, 0, 2 * Math.PI);
       ctx.fill();
     }
-  }, [points, neighbors, query, heat, size, toPx, canvasRef]);
+  }, [points, neighbors, query, heat, size, toPx, canvasRef, colors]);
 
   const placeQuery = (x: number, y: number) =>
     setQuery({
@@ -620,7 +618,7 @@ export default function KNearestNeighbors() {
                     strokeLinejoin="round"
                     strokeLinecap="round"
                   />
-                  <circle cx={spark.kx} cy={spark.ky} r="4.5" fill="var(--primary)" stroke="#fff" strokeWidth="1.5" />
+                  <circle cx={spark.kx} cy={spark.ky} r="4.5" fill="var(--primary)" stroke="var(--background)" strokeWidth="1.5" />
                 </svg>
                 <div className="flex justify-between text-[10px] text-muted-foreground tabular-nums">
                   <span>k=1</span>

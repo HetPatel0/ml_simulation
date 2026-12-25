@@ -43,21 +43,30 @@ ML Simulations is an interactive educational platform designed to help users und
 
 ## Available Content
 
+> **Catalog:** **14 simulations** · **14 articles** · **14 cheatsheets** · **12 curriculum phases** · **82 compared models**
+
 ### Simulations
 
 | Category | Simulations |
 |----------|-------------|
 | **Regression** | Gradient Descent, Least Squares, Linear Regression Interactive, Polynomial Regression, Support Vector Regression, SVR Kernel Lift |
-| **Classification** | Logistic Regression, Logistic Function Visualizer, Logistic Training Simulation |
+| **Classification** | Logistic Regression, Logistic Function Visualizer, Logistic Training Simulation, K-Nearest Neighbors Playground, Decision Tree Playground, Naive Bayes Detective, Gaussian Naive Bayes |
 | **Advanced** | Kernel Trick Visualizer |
 
 ### Articles
 
 | Category | Articles | Author |
 |----------|----------|--------|
-| **Regression** | Gradient Descent, Linear Regression, Polynomial Regression, Least Squares | Keval Kansagra, Het Bhuva |
+| **Beginner** | Regression, Classification, and Deep Learning; From Messy CSV to Working Prediction API; Your Model Is Cheating | Keval Kansagra |
+| **Regression** | Gradient Descent, Linear Regression, Polynomial Regression, Least Squares Method, Support Vector Regression | Keval Kansagra, Het Bhuva |
 | **Classification** | Logistic Regression, Decision Trees, K-Nearest Neighbors, Naive Bayes | Keval Kansagra, Codex |
-| **Advanced** | Support Vector Regression, Kernel Methods | Het Bhuva |
+| **Workflow & Advanced** | How sklearn Pipelines Work, Kernel Methods | Keval Kansagra, Het Bhuva |
+
+### Cheatsheets, Curriculum & Model Comparison
+
+- **Cheatsheets (14):** Copy-paste scikit-learn parameters, variants, snippets, and pitfalls for every article at `/cheatsheets`.
+- **Learning Resources (12 curriculum phases):** Structured end-to-end ML engineering path with interactive quizzes and audio narration at `/resources`.
+- **Model Comparison (82 compared models):** Side-by-side specification comparator across model families at `/model-comparison`.
 
 ## Tech Stack
 
@@ -272,6 +281,8 @@ ml_simulation/
 | `pnpm build` | Create production build |
 | `pnpm start` | Start production server |
 | `pnpm lint` | Run ESLint |
+| `pnpm test:sync` | Verify `README.md`, `public/llms.txt`, and `lib/content` counts match |
+| `pnpm test:agent` | Run content-sync and live agent-readiness checks |
 | `pnpm audio:resources` | Generate the 12 phase-level resource narrations |
 
 ## Contributing
@@ -296,6 +307,7 @@ Contributions are welcome! Here's how you can help:
 
    import { useEffect, useState, useCallback } from "react";
    import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
+   import { useSimColors } from "@/lib/sim-theme";
 
    export default function YourSimulation() {
      const { containerRef, canvasRef, size } = useResponsiveCanvas({
@@ -303,6 +315,7 @@ Contributions are welcome! Here's how you can help:
        aspectRatio: 16/10, // Width divided by height
        minHeight: 300,     // Minimum height in pixels
      });
+     const colors = useSimColors();
      const [parameter, setParameter] = useState(0.5);
 
      const draw = useCallback(() => {
@@ -312,11 +325,11 @@ Contributions are welcome! Here's how you can help:
        if (!ctx) return;
 
        // Use size.width and size.height for calculations
-       ctx.fillStyle = "#ffffff";
+       ctx.fillStyle = colors.background;
        ctx.fillRect(0, 0, size.width, size.height);
 
        // Your drawing logic here
-     }, [parameter, size]);
+     }, [parameter, size, colors]);
 
      useEffect(() => {
        draw();
@@ -376,7 +389,7 @@ Contributions are welcome! Here's how you can help:
 
 5. **Add to the simulations listing**
 
-   Add entry to `simulations` array in `app/simulations/page.tsx`:
+   Add entry to `simulationListings` in `lib/metadata.ts` (re-exported via `lib/content.ts`):
 
    ```tsx
    {
@@ -522,7 +535,7 @@ Contributions are welcome! Here's how you can help:
 
 6. **Add to the articles listing**
 
-   Add entry to `articles` array in `app/learn/page.tsx`
+   Add entry to `articleListings` in `lib/metadata.ts` (re-exported via `lib/content.ts`)
 
 ### Resource Phase Audio
 

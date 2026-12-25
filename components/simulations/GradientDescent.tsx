@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import SimHeader from "@/components/simulations/sim-header";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
-import { SIM_COLORS } from "@/lib/sim-theme";
+import { useSimColors } from "@/lib/sim-theme";
 
 export default function GradientDescent() {
   const [currentX, setCurrentX] = useState(-4);
@@ -26,11 +26,10 @@ export default function GradientDescent() {
     aspectRatio: 3 / 2,
   });
 
+  const simColors = useSimColors();
   const colors = {
-    ...SIM_COLORS,
-    foreground: "#000000",
+    ...simColors,
     accent: "#7c3aed", // violet-600
-    destructive: "#dc2626", // red-600
   };
 
   const f = (x: number) => x * x;
@@ -118,7 +117,7 @@ export default function GradientDescent() {
     ctx.arc(toX(0), toY(0), 5, 0, Math.PI * 2);
     ctx.fillStyle = colors.success;
     ctx.fill();
-  }, [currentX, history, size]);
+  }, [currentX, history, size, colors]);
 
   useEffect(() => {
     draw();

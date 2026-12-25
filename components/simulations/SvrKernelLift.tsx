@@ -2,9 +2,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SimHeader from "./sim-header";
-import { SIM_COLORS } from "@/lib/sim-theme";
+import { useSimColors } from "@/lib/sim-theme";
 import Script from "next/script";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,11 +22,10 @@ export default function SVRKernelLiftSimulation() {
 
   const tracesRef = useRef<any>({});
   const layoutRef = useRef<any>({});
+  const simColors = useSimColors();
   const colors = {
-    ...SIM_COLORS,
-    foreground: "#000000", // Black for text
+    ...simColors,
     destructive: "#ff385f", // Red from original, good contrast
-    grid: "#ddd", // Light gray for grid lines
   };
 
   const initPlot = () => {
@@ -107,7 +106,7 @@ export default function SVRKernelLiftSimulation() {
     };
 
     layoutRef.current = {
-      paper_bgcolor: "#ffffff", // Always white background
+      paper_bgcolor: colors.background,
       plot_bgcolor: "transparent",
       margin: { l: 0, r: 0, t: 0, b: 0 },
       scene: {
@@ -179,6 +178,30 @@ export default function SVRKernelLiftSimulation() {
     );
   };
 
+  useEffect(() => {
+    if (!isLoaded || !plotDivRef.current || !window.Plotly) return;
+    layoutRef.current = {
+      ...layoutRef.current,
+      paper_bgcolor: colors.background,
+      scene: {
+        ...layoutRef.current.scene,
+        xaxis: { ...layoutRef.current.scene.xaxis, title: { text: "Input (X)", font: { color: colors.foreground } }, tickfont: { color: colors.foreground }, gridcolor: colors.grid },
+        yaxis: { ...layoutRef.current.scene.yaxis, title: { text: "Target (Y)", font: { color: colors.foreground } }, tickfont: { color: colors.foreground }, gridcolor: colors.grid },
+        zaxis: { ...layoutRef.current.scene.zaxis, gridcolor: colors.grid },
+      },
+    };
+    window.Plotly.relayout(plotDivRef.current, {
+      paper_bgcolor: colors.background,
+      "scene.xaxis.title.font.color": colors.foreground,
+      "scene.xaxis.tickfont.color": colors.foreground,
+      "scene.xaxis.gridcolor": colors.grid,
+      "scene.yaxis.title.font.color": colors.foreground,
+      "scene.yaxis.tickfont.color": colors.foreground,
+      "scene.yaxis.gridcolor": colors.grid,
+      "scene.zaxis.gridcolor": colors.grid,
+    });
+  }, [isLoaded, colors]);
+
   return (
     <div className="flex flex-col gap-6 mb-8 w-full max-w-5xl mx-auto">
       <Script
@@ -219,7 +242,7 @@ export default function SVRKernelLiftSimulation() {
           <div className="relative">
             <div
               ref={plotDivRef}
-              className="w-full h-125 border rounded bg-white"
+              className="w-full h-125 border rounded bg-background"
             />
             {!isLoaded && (
               <div

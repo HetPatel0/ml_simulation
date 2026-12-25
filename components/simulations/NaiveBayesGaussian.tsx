@@ -9,6 +9,7 @@ import { MathBlock } from "@/components/articles/components/MathBlock";
 import { cn } from "@/lib/utils";
 import SimHeader from "./sim-header";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
+import { useSimColors } from "@/lib/sim-theme";
 
 const RANGE = 7;
 const CLASS_COLORS = ["#ef4444", "#2563eb"];
@@ -42,6 +43,7 @@ export default function NaiveBayesGaussian() {
     maxWidth: 640,
     aspectRatio: 1,
   });
+  const colors = useSimColors();
   const [blobs, setBlobs] = useState<[Blob, Blob]>([
     { cx: -2.5, cy: 2, s: 1.6 },
     { cx: 2.5, cy: -2, s: 1.6 },
@@ -87,7 +89,7 @@ export default function NaiveBayesGaussian() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const { width, height } = size;
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = colors.background;
     ctx.fillRect(0, 0, width, height);
 
     const cw = width / GRID;
@@ -101,7 +103,7 @@ export default function NaiveBayesGaussian() {
     }
     ctx.globalAlpha = 1;
 
-    ctx.strokeStyle = "#e2e8f0";
+    ctx.strokeStyle = colors.grid;
     ctx.lineWidth = 1;
     for (let i = 0; i <= width; i += Math.max(20, width / 14)) {
       ctx.beginPath();
@@ -137,7 +139,7 @@ export default function NaiveBayesGaussian() {
       ctx.beginPath();
       ctx.arc(c.px, c.py, 8, 0, 2 * Math.PI);
       ctx.fill();
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = colors.background;
       ctx.beginPath();
       ctx.arc(c.px, c.py, 3, 0, 2 * Math.PI);
       ctx.fill();
@@ -155,7 +157,7 @@ export default function NaiveBayesGaussian() {
       ctx.arc(q.px, q.py, 3.5, 0, 2 * Math.PI);
       ctx.fill();
     }
-  }, [blobs, heat, query, size, toPx, canvasRef]);
+  }, [blobs, heat, query, size, toPx, canvasRef, colors]);
 
   const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
