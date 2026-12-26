@@ -206,7 +206,8 @@ export default function KNearestNeighbors() {
   const setK = (v: number | ((prev: number) => number)) => setSim("k", v);
   const setMetric = (v: Metric) => setSim("metric", v);
   const setWeighting = (v: Weighting) => setSim("weighting", v);
-  const setScaled = (v: boolean) => setSim("scaled", v);
+  const setScaled = (v: boolean | ((prev: boolean) => boolean)) =>
+    setSim("scaled", v);
   const setQuery = (v: { x: number; y: number } | null) => setSim("query", v);
   const setShowBoundary = (v: boolean | ((prev: boolean) => boolean)) =>
     setSim("boundary", v);
