@@ -10,6 +10,13 @@ import { cn } from "@/lib/utils";
 import SimHeader from "./sim-header";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
 import { useSimColors } from "@/lib/sim-theme";
+import { exportCanvasSnapshot } from "@/lib/sim-export";
+import {
+  enumParam,
+  numberParam,
+  pointParam,
+  useSimState,
+} from "@/lib/hooks/use-sim-state";
 import {
   accuracy,
   countStats,
@@ -80,6 +87,17 @@ function ruleText(r: LeafRule): string {
     .join(" · ");
 }
 
+const DATASETS: readonly DatasetKind[] = ["blobs", "moons", "diagonal"];
+
+const SIM_SCHEMA = {
+  dataset: enumParam<readonly DatasetKind[]>("blobs", DATASETS),
+  seed: numberParam(11, { min: 0, max: 1e9, int: true }),
+  noise: numberParam(1, { min: 0.2, max: 2, decimals: 2 }),
+  depth: numberParam(3, { min: 1, max: 8, int: true }),
+  minLeaf: numberParam(1, { min: 1, max: 10, int: true }),
+  query: pointParam(null, { min: -RANGE, max: RANGE, decimals: 2 }),
+};
+
 export default function DecisionTree() {
   const { containerRef, canvasRef, size } = useResponsiveCanvas({
     maxWidth: 640,
@@ -87,14 +105,28 @@ export default function DecisionTree() {
   });
   const colors = useSimColors();
 
-  const [dataset, setDataset] = useState<DatasetKind>("blobs");
-  const [trainSeed, setTrainSeed] = useState(11);
-  const [noise, setNoise] = useState(1);
-  const [maxDepth, setMaxDepth] = useState(3);
-  const [minLeaf, setMinLeaf] = useState(1);
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const {
+    dataset,
+    seed: trainSeed,
+    noise,
+    depth: maxDepth,
+    minLeaf,
+    query,
+  } = sim;
+  const setDataset = (v: DatasetKind) => setSim("dataset", v);
+  const setTrainSeed = (v: number) => setSim("seed", v);
+  const setNoise = (v: number) => setSim("noise", v);
+  const setMaxDepth = (v: number) => setSim("depth", v);
+  const setMinLeaf = (v: number) => setSim("minLeaf", v);
+  const setQuery = (v: { x: number; y: number } | null) => setSim("query", v);
   const [grown, setGrown] = useState<number | null>(null);
   const [growing, setGrowing] = useState(false);
-  const [query, setQuery] = useState<{ x: number; y: number } | null>(null);
   const [selRule, setSelRule] = useState<number | null>(null);
 
   const { train, test } = useMemo(
@@ -259,6 +291,27 @@ export default function DecisionTree() {
       <SimHeader
         title="Decision Trees"
         subtitle="Watch one tree grow, then poke it."
+        isDirty={isDirty}
+        onReset={() => {
+          resetSim();
+          resetGrow();
+          setSelRule(null);
+        }}
+        onExport={() =>
+          exportCanvasSnapshot({
+            canvas: canvasRef.current,
+            title: "Decision Trees",
+            filename: "decision-trees",
+            colors,
+            params: [
+              { label: "dataset", value: dataset },
+              { label: "depth", value: maxDepth },
+              { label: "minLeaf", value: minLeaf },
+              { label: "noise", value: noise },
+              { label: "seed", value: trainSeed },
+            ],
+          })
+        }
       />
 
       <div className="flex flex-col gap-6 lg:flex-row">

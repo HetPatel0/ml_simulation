@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Mail, MailOpen, ShieldAlert, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +9,11 @@ import { CalloutBox } from "@/components/articles/components/CalloutBox";
 import { MathBlock } from "@/components/articles/components/MathBlock";
 import { cn } from "@/lib/utils";
 import SimHeader from "./sim-header";
+import {
+  numberParam,
+  stringListParam,
+  useSimState,
+} from "@/lib/hooks/use-sim-state";
 
 type Clue = { word: string; spam: number; ham: number; note?: string };
 const N = 100; // pseudo-counts per class
@@ -27,11 +32,27 @@ const CLUES: Clue[] = [
 
 const smooth = (c: number, alpha: number) => (c + alpha) / (N + 2 * alpha);
 
+const CLUE_WORDS = CLUES.map((c) => c.word);
+
+const SIM_SCHEMA = {
+  clues: stringListParam(["free", "win"], CLUE_WORDS),
+  prior: numberParam(40, { min: 5, max: 95, int: true }),
+  alpha: numberParam(1, { min: 0, max: 5, decimals: 1 }),
+};
+
 /** Spam detective: stack word clues and watch posterior odds move. */
 export default function NaiveBayes() {
-  const [active, setActive] = useState<string[]>(["free", "win"]);
-  const [priorSpam, setPriorSpam] = useState(40);
-  const [alpha, setAlpha] = useState(1);
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const { clues: active, prior: priorSpam, alpha } = sim;
+  const setActive = (v: string[] | ((prev: string[]) => string[])) =>
+    setSim("clues", v);
+  const setPriorSpam = (v: number) => setSim("prior", v);
+  const setAlpha = (v: number) => setSim("alpha", v);
 
   const toggle = (w: string) =>
     setActive((a) => (a.includes(w) ? a.filter((x) => x !== w) : [...a, w]));
@@ -63,6 +84,8 @@ export default function NaiveBayes() {
       <SimHeader
         title="Naive Bayes Detective"
         subtitle="Stack word clues and watch the odds move."
+        isDirty={isDirty}
+        onReset={resetSim}
       />
 
       <div className="flex flex-col gap-6 lg:flex-row">

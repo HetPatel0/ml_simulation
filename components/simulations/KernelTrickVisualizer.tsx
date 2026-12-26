@@ -10,6 +10,15 @@ import { Button } from "@/components/ui/button";
 import SimHeader from "./sim-header";
 import Script from "next/script";
 import { useSimColors } from "@/lib/sim-theme";
+import { exportPlotlySnapshot } from "@/lib/sim-export";
+import { enumParam, useSimState } from "@/lib/hooks/use-sim-state";
+
+const VIEWS = ["2d", "3d", "plane"] as const;
+type KernelView = (typeof VIEWS)[number];
+
+const SIM_SCHEMA = {
+  view: enumParam<readonly KernelView[]>("2d", VIEWS),
+};
 
 declare global {
   interface Window {
@@ -19,7 +28,14 @@ declare global {
 
 export default function KernelTrickVisualizer() {
   const plotDivRef = useRef<HTMLDivElement>(null);
-  const [activeView, setActiveView] = useState<"2d" | "3d" | "plane">("2d");
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const activeView = sim.view;
+  const setActiveView = (v: KernelView) => setSim("view", v);
   const [isLoaded, setIsLoaded] = useState(false);
 
   const tracesRef = useRef<any>({});
@@ -169,6 +185,39 @@ export default function KernelTrickVisualizer() {
     );
   };
 
+  // Apply URL-hydrated view once Plotly finishes initializing.
+  useEffect(() => {
+    if (!isLoaded || !plotDivRef.current || !window.Plotly) return;
+    const t = tracesRef.current;
+    if (!t.x) return;
+    window.Plotly.react(
+      plotDivRef.current,
+      [
+        {
+          x: t.x,
+          y: t.y,
+          z: activeView === "2d" ? t.z_flat : t.z_lifted,
+          type: "scatter3d",
+          mode: "markers",
+          marker: {
+            size: 6,
+            color: t.colors,
+            opacity: activeView === "plane" ? 0.3 : 0.8,
+          },
+        },
+        {
+          x: t.plane_x,
+          y: t.plane_y,
+          z: t.plane_z,
+          type: "surface",
+          opacity: activeView === "plane" ? 0.8 : 0,
+          showscale: false,
+        },
+      ],
+      layoutRef.current,
+    );
+  }, [isLoaded, activeView]);
+
   useEffect(() => {
     if (!isLoaded || !plotDivRef.current || !window.Plotly) return;
     layoutRef.current = {
@@ -204,6 +253,22 @@ export default function KernelTrickVisualizer() {
       <SimHeader
         title="Visualizing the Kernel Trick"
         subtitle="Watch how inseparable 2D data becomes separable in high dimensions."
+        isDirty={isDirty}
+        onReset={() => {
+          resetSim();
+          if (isLoaded) updateView("2d");
+        }}
+        exportDisabled={!isLoaded}
+        onExport={() => {
+          void exportPlotlySnapshot({
+            element: plotDivRef.current,
+            plotly: window.Plotly,
+            title: "Visualizing the Kernel Trick",
+            filename: "kernel-trick",
+            colors: simColors,
+            params: [{ label: "view", value: activeView }],
+          });
+        }}
       />
 
       <Card>

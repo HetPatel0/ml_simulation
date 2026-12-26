@@ -8,6 +8,8 @@ import SimHeader from "./sim-header";
 import { Button } from "@/components/ui/button";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
 import { useSimColors } from "@/lib/sim-theme";
+import { exportCanvasSnapshot } from "@/lib/sim-export";
+import { boolParam, useSimState } from "@/lib/hooks/use-sim-state";
 
 type DataPoint = { x: number; y: number };
 type LogEntry = {
@@ -53,6 +55,10 @@ function ThTip({
   );
 }
 
+const SIM_SCHEMA = {
+  log: boolParam(false),
+};
+
 export default function LogisticTrainingSim() {
   const { containerRef, canvasRef, size } = useResponsiveCanvas({
     maxWidth: 600,
@@ -60,6 +66,16 @@ export default function LogisticTrainingSim() {
   });
   const colors = useSimColors();
   const colorsRef = useRef(colors);
+
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const showLog = sim.log;
+  const setShowLog = (v: boolean | ((prev: boolean) => boolean)) =>
+    setSim("log", v);
 
   // Simulation State Refs (Mutable for animation loop)
   const dataRef = useRef<DataPoint[]>([]);
@@ -80,7 +96,6 @@ export default function LogisticTrainingSim() {
     b: 0,
   });
   const [logs, setLogs] = useState<LogEntry[]>([]);
-  const [showLog, setShowLog] = useState(false);
 
   // Constants
   const LEARNING_RATE = 0.05;
@@ -266,6 +281,22 @@ export default function LogisticTrainingSim() {
       <SimHeader
         title="Logistic Regression Internals"
         subtitle="MLE & Gradient Descent Visualizer"
+        isDirty={isDirty}
+        onReset={resetSim}
+        onExport={() =>
+          exportCanvasSnapshot({
+            canvas: canvasRef.current,
+            title: "Logistic Regression Internals",
+            filename: "logistic-training",
+            colors,
+            params: [
+              { label: "epoch", value: epochRef.current },
+              { label: "loss", value: stats.loss.toFixed(4) },
+              { label: "w", value: stats.w.toFixed(2) },
+              { label: "b", value: stats.b.toFixed(2) },
+            ],
+          })
+        }
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

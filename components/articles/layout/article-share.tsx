@@ -8,6 +8,7 @@ import {
   Share2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SIM_FLUSH_URL_EVENT } from "@/lib/hooks/use-sim-state";
 
 /** Brand glyphs lucide doesn't ship: X logo + WhatsApp mark. */
 function XIcon({ className }: { className?: string }) {
@@ -41,6 +42,11 @@ type ArticleShareProps = {
    * overflowing past the viewport on mid/small screens.
    */
   align?: "left" | "right";
+  /**
+   * When true, flush any pending simulation URL state and preserve the live
+   * query string + hash in shared links.
+   */
+  includeQuery?: boolean;
 };
 
 /**
@@ -48,14 +54,28 @@ type ArticleShareProps = {
  * the button, one column per target — icon on top, label underneath.
  * Order: Copy, X, LinkedIn, WhatsApp.
  */
-export function ArticleShare({ title, className, path, align = "left" }: ArticleShareProps) {
+export function ArticleShare({
+  title,
+  className,
+  path,
+  align = "left",
+  includeQuery = false,
+}: ArticleShareProps) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  // SSR-safe page URL; callers may include a hash to share a lesson anchor.
-  const pageUrl = () =>
-    window.location.origin + (path ?? window.location.pathname);
+  // SSR-safe page URL; callers may include a hash or live query params.
+  const pageUrl = () => {
+    if (includeQuery) {
+      window.dispatchEvent(new Event(SIM_FLUSH_URL_EVENT));
+      return (
+        window.location.origin +
+        (path ?? `${window.location.pathname}${window.location.search}${window.location.hash}`)
+      );
+    }
+    return window.location.origin + (path ?? window.location.pathname);
+  };
 
   // Close on outside click / Escape.
   useEffect(() => {

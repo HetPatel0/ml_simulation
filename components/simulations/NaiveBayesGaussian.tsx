@@ -10,6 +10,13 @@ import { cn } from "@/lib/utils";
 import SimHeader from "./sim-header";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
 import { useSimColors } from "@/lib/sim-theme";
+import { exportCanvasSnapshot } from "@/lib/sim-export";
+import {
+  customParam,
+  numberParam,
+  pointParam,
+  useSimState,
+} from "@/lib/hooks/use-sim-state";
 
 const RANGE = 7;
 const CLASS_COLORS = ["#ef4444", "#2563eb"];
@@ -37,6 +44,47 @@ function posterior(
   return [lr / t, lb / t];
 }
 
+const DEFAULT_BLOBS: [Blob, Blob] = [
+  { cx: -2.5, cy: 2, s: 1.6 },
+  { cx: 2.5, cy: -2, s: 1.6 },
+];
+
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
+const parseBlob = (raw: string): Blob | undefined => {
+  const parts = raw.split(",").map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return undefined;
+  return {
+    cx: r2(Math.max(-RANGE, Math.min(RANGE, parts[0]))),
+    cy: r2(Math.max(-RANGE, Math.min(RANGE, parts[1]))),
+    s: r2(Math.max(0.6, Math.min(3, parts[2]))),
+  };
+};
+
+const blobsCodec = customParam<[Blob, Blob]>({
+  defaultValue: DEFAULT_BLOBS,
+  parse: (raw) => {
+    const chunks = raw.split(";");
+    if (chunks.length !== 2) return undefined;
+    const a = parseBlob(chunks[0]);
+    const b = parseBlob(chunks[1]);
+    if (!a || !b) return undefined;
+    return [a, b];
+  },
+  serialize: (pair) =>
+    pair.map((b) => `${r2(b.cx)},${r2(b.cy)},${r2(b.s)}`).join(";"),
+  isEqual: (a, b) =>
+    a.every(
+      (x, i) => r2(x.cx) === r2(b[i].cx) && r2(x.cy) === r2(b[i].cy) && r2(x.s) === r2(b[i].s),
+    ),
+});
+
+const SIM_SCHEMA = {
+  blobs: blobsCodec,
+  prior: numberParam(50, { min: 5, max: 95, int: true }),
+  query: pointParam(null, { min: -RANGE, max: RANGE, decimals: 2 }),
+};
+
 /** GaussianNB playground: drag the class blobs, watch the boundary follow. */
 export default function NaiveBayesGaussian() {
   const { containerRef, canvasRef, size } = useResponsiveCanvas({
@@ -44,12 +92,17 @@ export default function NaiveBayesGaussian() {
     aspectRatio: 1,
   });
   const colors = useSimColors();
-  const [blobs, setBlobs] = useState<[Blob, Blob]>([
-    { cx: -2.5, cy: 2, s: 1.6 },
-    { cx: 2.5, cy: -2, s: 1.6 },
-  ]);
-  const [priorRed, setPriorRed] = useState(50);
-  const [query, setQuery] = useState<{ x: number; y: number } | null>(null);
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const { blobs, prior: priorRed, query } = sim;
+  const setBlobs = (v: [Blob, Blob] | ((prev: [Blob, Blob]) => [Blob, Blob])) =>
+    setSim("blobs", v);
+  const setPriorRed = (v: number) => setSim("prior", v);
+  const setQuery = (v: { x: number; y: number } | null) => setSim("query", v);
   const dragIdx = useRef<number | null>(null);
 
   const toPx = useCallback(
@@ -198,6 +251,21 @@ export default function NaiveBayesGaussian() {
       <SimHeader
         title="Gaussian Naive Bayes"
         subtitle="Drag the class blobs — the boundary follows the math."
+        isDirty={isDirty}
+        onReset={resetSim}
+        onExport={() =>
+          exportCanvasSnapshot({
+            canvas: canvasRef.current,
+            title: "Gaussian Naive Bayes",
+            filename: "gaussian-naive-bayes",
+            colors,
+            params: [
+              { label: "priorRed", value: `${priorRed}%` },
+              { label: "red σ", value: blobs[0].s.toFixed(1) },
+              { label: "blue σ", value: blobs[1].s.toFixed(1) },
+            ],
+          })
+        }
       />
 
       <div className="flex flex-col gap-6 lg:flex-row">

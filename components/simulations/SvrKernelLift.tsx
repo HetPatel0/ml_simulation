@@ -5,9 +5,18 @@
 import { useEffect, useRef, useState } from "react";
 import SimHeader from "./sim-header";
 import { useSimColors } from "@/lib/sim-theme";
+import { exportPlotlySnapshot } from "@/lib/sim-export";
+import { enumParam, useSimState } from "@/lib/hooks/use-sim-state";
 import Script from "next/script";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+
+const VIEWS = ["2d", "3d", "plane"] as const;
+type SvrLiftView = (typeof VIEWS)[number];
+
+const SIM_SCHEMA = {
+  view: enumParam<readonly SvrLiftView[]>("2d", VIEWS),
+};
 
 declare global {
   interface Window {
@@ -17,7 +26,14 @@ declare global {
 
 export default function SVRKernelLiftSimulation() {
   const plotDivRef = useRef<HTMLDivElement>(null);
-  const [activeView, setActiveView] = useState<"2d" | "3d" | "plane">("2d");
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const activeView = sim.view;
+  const setActiveView = (v: SvrLiftView) => setSim("view", v);
   const [isLoaded, setIsLoaded] = useState(false);
 
   const tracesRef = useRef<any>({});
@@ -178,6 +194,37 @@ export default function SVRKernelLiftSimulation() {
     );
   };
 
+  // Apply URL-hydrated view once Plotly finishes initializing.
+  useEffect(() => {
+    if (!isLoaded || !plotDivRef.current || !window.Plotly) return;
+    const t = tracesRef.current;
+    if (!t.x_data) return;
+    const scatter = {
+      x: t.x_data,
+      y: t.y_data,
+      z: activeView === "2d" ? t.z_flat : t.z_lifted,
+      mode: "markers",
+      type: "scatter3d",
+      marker: {
+        size: 5,
+        color: colors.destructive,
+        opacity: activeView === "plane" ? 0.5 : 0.9,
+        line: { color: "white", width: 0.5 },
+      },
+    };
+    const plane = {
+      x: t.plane_x,
+      y: t.plane_y,
+      z: t.plane_z,
+      type: "surface",
+      showscale: false,
+      opacity: activeView === "plane" ? 0.7 : 0,
+      colorscale: "Viridis",
+    };
+    window.Plotly.react(plotDivRef.current, [scatter, plane], layoutRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoaded, activeView]);
+
   useEffect(() => {
     if (!isLoaded || !plotDivRef.current || !window.Plotly) return;
     layoutRef.current = {
@@ -214,6 +261,22 @@ export default function SVRKernelLiftSimulation() {
       <SimHeader
         title="SVR: Visualizing the Regression Kernel"
         subtitle="Unrolling curved data in 3D to fit a flat SVR plane."
+        isDirty={isDirty}
+        onReset={() => {
+          resetSim();
+          if (isLoaded) updateView("2d");
+        }}
+        exportDisabled={!isLoaded}
+        onExport={() => {
+          void exportPlotlySnapshot({
+            element: plotDivRef.current,
+            plotly: window.Plotly,
+            title: "SVR: Regression Kernel Lift",
+            filename: "svr-kernel-lift",
+            colors: simColors,
+            params: [{ label: "view", value: activeView }],
+          });
+        }}
       />
 
       <Card>
