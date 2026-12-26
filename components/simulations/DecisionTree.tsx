@@ -511,7 +511,7 @@ export default function DecisionTree() {
         <CardContent>
           <ul className="grid gap-1.5 sm:grid-cols-2">
             {rules.map((r, i) => (
-              <li key={i}>
+              <li key={i} className="min-w-0">
                 <button
                   type="button"
                   onMouseEnter={() => setSelRule(i)}
@@ -520,13 +520,13 @@ export default function DecisionTree() {
                   onBlur={() => setSelRule(null)}
                   onClick={() => setSelRule(selRule === i ? null : i)}
                   className={cn(
-                    "flex w-full cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 font-mono text-xs transition-colors",
+                    "flex w-full min-w-0 cursor-pointer items-start gap-2 rounded-lg border px-3 py-2 text-left font-mono text-xs transition-colors",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     selRule === i ? "border-amber-600/60 bg-amber-500/10" : "border-border/60 hover:border-border",
                   )}
                 >
-                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: CLASS_COLORS[r.prediction] }} />
-                  <span className="truncate">
+                  <span className="mt-[3px] h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: CLASS_COLORS[r.prediction] }} />
+                  <span className="min-w-0 break-words">
                     IF {ruleText(r)} → {CLASS_NAMES[r.prediction]} ({r.counts[0]}/{r.counts[1]})
                   </span>
                 </button>
