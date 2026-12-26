@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
-import { MathBlock } from "@/components/articles/components/MathBlock";
 import SimHeader from "./sim-header";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
 import { useSimColors } from "@/lib/sim-theme";
@@ -576,15 +575,16 @@ export default function KNearestNeighbors() {
                 { value: "manhattan", label: "Manhattan" },
               ]}
             />
-            <div className="-mt-3 rounded-lg bg-muted/50 px-3 py-1.5 text-center">
-              <MathBlock
-                display="inline"
-                formula={
-                  metric === "euclidean"
-                    ? "d = \\sqrt{\\sum (x_j - y_j)^2}"
-                    : "d = \\sum |x_j - y_j|"
-                }
-              />
+            <div className="-mt-3 rounded-lg bg-muted/50 px-3 py-1.5 text-center font-serif text-sm italic">
+              {metric === "euclidean" ? (
+                <>
+                  d = √<span className="border-t border-current px-0.5 not-italic">∑ (x<sub>j</sub> − y<sub>j</sub>)<sup>2</sup></span>
+                </>
+              ) : (
+                <>
+                  d = ∑ |x<sub>j</sub> − y<sub>j</sub>|
+                </>
+              )}
             </div>
 
             <Segmented

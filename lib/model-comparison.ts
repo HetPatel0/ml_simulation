@@ -1,56 +1,14 @@
-export type ModelScores = {
-  interpretability: number;
-  trainSpeed: number;
-  predictSpeed: number;
-  tuningEase: number;
-};
+import {
+  defaultScores,
+  getModelScores as getScoresFromProfiles,
+  getModelSpeedTip as getSpeedTipFromProfiles,
+  averageScores as averageScoresFromProfiles,
+  type FamilyProfile,
+  type ModelScores,
+  type ModelSpec,
+} from "@/lib/model-comparison-utils";
 
-export type ModelSpec = {
-  id: string;
-  name: string;
-  family: string;
-  task: string;
-  sklearn: string;
-  summary: string;
-  when: string;
-  why: string;
-  avoid: string;
-  scaling: string;
-  interpretability: string;
-  training: string;
-  prediction: string;
-  probability: string;
-  strengths: string[];
-  limitations: string[];
-  parameters: { name: string; meaning: string }[];
-  tips: string[];
-  alternatives: string[];
-  scores?: ModelScores;
-  speedTip?: string;
-  article?: string;
-  cheatsheet?: string;
-};
-
-export type FamilyProfile = {
-  coreAssumption: string;
-  when: string;
-  why: string;
-  avoid: string;
-  scaling: string;
-  interpretability: string;
-  training: string;
-  prediction: string;
-  probability: string;
-  speedTip: string;
-  scores: ModelScores;
-  strengths: string[];
-  limitations: string[];
-  tips: string[];
-  alternatives: string[];
-  parameters: { name: string; meaning: string }[];
-};
-
-const defaultScores: ModelScores = { interpretability: 3, trainSpeed: 3, predictSpeed: 3, tuningEase: 3 };
+export type { FamilyProfile, ModelScores, ModelSpec };
 
 const coreModels: ModelSpec[] = [
   { id: "linear-regression", name: "Linear Regression", family: "Linear", task: "Regression", sklearn: "sklearn.linear_model.LinearRegression", summary: "Fits one global weighted equation to predict a continuous value.", when: "A numeric target has a roughly additive relationship with the features.", why: "It is fast, transparent, and gives you a benchmark every other regressor must beat.", avoid: "Strong curves, interactions, or severe outliers that you have not engineered around.", scaling: "Not required to fit, but useful when comparing coefficient size or adding regularization.", interpretability: "High — coefficients show the direction and size of each feature's association.", training: "Very fast; closed-form least squares for typical tabular data.", prediction: "Very fast and lightweight.", probability: "Not applicable.", strengths: ["Simple baseline", "Easy to audit", "Good for sparse and high-dimensional data"], limitations: ["Only linear unless features are expanded", "Outliers pull the fit", "Can extrapolate confidently beyond the data"], parameters: [{ name: "fit_intercept", meaning: "Learn a baseline offset unless features and target are already centered." }, { name: "positive", meaning: "Force coefficients to be non-negative when domain rules require it." }, { name: "n_jobs", meaning: "Parallelism for supported multi-target problems." }], tips: ["Plot residuals, not only R².", "Check multicollinearity before interpreting coefficients.", "Use a pipeline so transformations are fit on training data only."], alternatives: ["Ridge for correlated features", "PolynomialFeatures + Ridge for controlled curves", "DecisionTreeRegressor for nonlinear tabular data"], article: "/learn/linear-regression", cheatsheet: "/cheatsheets/linear-regression" },
@@ -778,20 +736,13 @@ export const modelGroups = Array.from(new Set(modelCatalog.map((model) => model.
 export const familyProfilesById = familyProfiles;
 
 export function getModelScores(model: ModelSpec): ModelScores {
-  return model.scores ?? familyProfiles[model.family]?.scores ?? defaultScores;
+  return getScoresFromProfiles(model, familyProfiles);
 }
 
 export function getModelSpeedTip(model: ModelSpec): string {
-  return model.speedTip ?? familyProfiles[model.family]?.speedTip ?? "Profile before tuning; start with the estimator's main complexity parameter.";
+  return getSpeedTipFromProfiles(model, familyProfiles);
 }
 
 export function averageScores(models: ModelSpec[]): ModelScores {
-  if (!models.length) return defaultScores;
-  const keys = Object.keys(defaultScores) as (keyof ModelScores)[];
-  const result = {} as ModelScores;
-  for (const key of keys) {
-    const total = models.reduce((sum, model) => sum + getModelScores(model)[key], 0);
-    result[key] = Math.round((total / models.length) * 10) / 10;
-  }
-  return result;
+  return averageScoresFromProfiles(models, familyProfiles);
 }

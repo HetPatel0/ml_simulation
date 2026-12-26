@@ -38,6 +38,7 @@ export default function SVRKernelLiftSimulation() {
 
   const tracesRef = useRef<any>({});
   const layoutRef = useRef<any>({});
+  const didInitialSyncRef = useRef(false);
   const simColors = useSimColors();
   const colors = {
     ...simColors,
@@ -96,17 +97,17 @@ export default function SVRKernelLiftSimulation() {
       plane_z,
     };
 
-    // Initial Trace
+    const initialView = activeView;
     const scatterTrace = {
       x: x_data,
       y: y_data,
-      z: z_flat,
+      z: initialView === "2d" ? z_flat : z_lifted,
       mode: "markers",
       type: "scatter3d",
       marker: {
         size: 5,
         color: colors.destructive, // Fixed color
-        opacity: 0.9,
+        opacity: initialView === "plane" ? 0.5 : 0.9,
         line: { color: "white", width: 0.5 },
       },
     };
@@ -117,7 +118,7 @@ export default function SVRKernelLiftSimulation() {
       z: plane_z,
       type: "surface",
       showscale: false,
-      opacity: 0,
+      opacity: initialView === "plane" ? 0.7 : 0,
       colorscale: "Viridis",
     };
 
@@ -126,10 +127,18 @@ export default function SVRKernelLiftSimulation() {
       plot_bgcolor: "transparent",
       margin: { l: 0, r: 0, t: 0, b: 0 },
       scene: {
-        camera: { eye: { x: 0, y: 0, z: 2.0 }, up: { x: 0, y: 1, z: 0 } },
+        camera: {
+          eye:
+            initialView === "2d"
+              ? { x: 0, y: 0, z: 2.0 }
+              : initialView === "3d"
+                ? { x: 1.8, y: 0.5, z: 0.8 }
+                : { x: 2.0, y: 0.2, z: 0.5 },
+          up: { x: 0, y: 1, z: 0 },
+        },
         xaxis: { title: { text: "Input (X)", font: { color: colors.foreground } }, tickfont: { color: colors.foreground }, gridcolor: colors.grid },
         yaxis: { title: { text: "Target (Y)", font: { color: colors.foreground } }, tickfont: { color: colors.foreground }, gridcolor: colors.grid },
-        zaxis: { title: { text: "", font: { color: colors.foreground } }, range: [-5, 30], showticklabels: false, gridcolor: colors.grid },
+        zaxis: { title: { text: initialView === "3d" ? "Kernel Feature (X²)" : "", font: { color: colors.foreground } }, range: [-5, 30], showticklabels: false, gridcolor: colors.grid },
         aspectmode: "manual",
         aspectratio: { x: 1, y: 1, z: 0.5 },
       },
@@ -141,6 +150,7 @@ export default function SVRKernelLiftSimulation() {
       layoutRef.current,
       { displayModeBar: false, responsive: true },
     );
+    didInitialSyncRef.current = true;
     setIsLoaded(true);
   };
 
@@ -192,11 +202,18 @@ export default function SVRKernelLiftSimulation() {
       [scatter, plane],
       layoutRef.current,
     );
+    if (Object.keys(layoutUpdate).length > 0) {
+      window.Plotly.relayout(plotDivRef.current, layoutUpdate);
+    }
   };
 
-  // Apply URL-hydrated view once Plotly finishes initializing.
+  // Sync subsequent view changes (skip duplicate initial render right after newPlot).
   useEffect(() => {
     if (!isLoaded || !plotDivRef.current || !window.Plotly) return;
+    if (didInitialSyncRef.current) {
+      didInitialSyncRef.current = false;
+      return;
+    }
     const t = tracesRef.current;
     if (!t.x_data) return;
     const scatter = {
@@ -255,7 +272,7 @@ export default function SVRKernelLiftSimulation() {
         // gl3d partial bundle (scatter3d + surface only): 1.6MB vs 3.6MB
         // full build. lazyOnload keeps it off the critical path entirely.
         src="https://cdn.plot.ly/plotly-gl3d-2.27.0.min.js"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         onLoad={initPlot}
       />
       <SimHeader

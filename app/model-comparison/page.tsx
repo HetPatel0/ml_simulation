@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { GitCompareArrows } from "lucide-react";
 import { ModelComparisonBrowser } from "@/components/model-comparison/model-comparison-browser";
-import { modelCatalog } from "@/lib/model-comparison";
+import { familyProfilesById, modelCatalog } from "@/lib/model-comparison";
 import { BackToTop } from "@/components/layout/overlays";
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default function ModelComparisonPage() {
       </div>
       <p className="max-w-3xl text-base text-muted-foreground sm:text-lg">Choose any three models or subtypes and compare them like a specification sheet — from the right use case down to the parameter that changes their behavior most.</p>
     </header>
-    <main><ModelComparisonBrowser models={modelCatalog} /></main>
+    <main><ModelComparisonBrowser models={modelCatalog} familyProfiles={familyProfilesById} /></main>
     <BackToTop />
   </div>;
 }

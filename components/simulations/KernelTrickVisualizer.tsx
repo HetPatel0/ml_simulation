@@ -40,6 +40,7 @@ export default function KernelTrickVisualizer() {
 
   const tracesRef = useRef<any>({});
   const layoutRef = useRef<any>({});
+  const didInitialSyncRef = useRef(false);
   const simColors = useSimColors();
 
   const initPlot = () => {
@@ -124,23 +125,28 @@ export default function KernelTrickVisualizer() {
       showlegend: false,
     };
 
+    const initialView = activeView;
     window.Plotly.newPlot(
       plotDivRef.current,
       [
         {
           x,
           y,
-          z: z_flat,
+          z: initialView === "2d" ? z_flat : z_lifted,
           type: "scatter3d",
           mode: "markers",
-          marker: { size: 5, color: colors, opacity: 0.8 },
+          marker: {
+            size: initialView === "2d" ? 5 : 6,
+            color: colors,
+            opacity: initialView === "plane" ? 0.3 : 0.8,
+          },
         },
         {
           x: plane_x,
           y: plane_y,
           z: plane_z,
           type: "surface",
-          opacity: 0,
+          opacity: initialView === "plane" ? 0.8 : 0,
           showscale: false,
         },
       ],
@@ -148,6 +154,7 @@ export default function KernelTrickVisualizer() {
       { displayModeBar: false, responsive: true },
     );
 
+    didInitialSyncRef.current = true;
     setIsLoaded(true);
   };
 
@@ -185,9 +192,13 @@ export default function KernelTrickVisualizer() {
     );
   };
 
-  // Apply URL-hydrated view once Plotly finishes initializing.
+  // Sync subsequent view changes (skip duplicate initial render right after newPlot).
   useEffect(() => {
     if (!isLoaded || !plotDivRef.current || !window.Plotly) return;
+    if (didInitialSyncRef.current) {
+      didInitialSyncRef.current = false;
+      return;
+    }
     const t = tracesRef.current;
     if (!t.x) return;
     window.Plotly.react(
@@ -246,7 +257,7 @@ export default function KernelTrickVisualizer() {
         // gl3d partial bundle (scatter3d + surface only): 1.6MB vs 3.6MB
         // full build. lazyOnload keeps it off the critical path entirely.
         src="https://cdn.plot.ly/plotly-gl3d-2.27.0.min.js"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         onLoad={initPlot}
       />
 
