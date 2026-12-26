@@ -160,6 +160,16 @@ export default function DecisionTree() {
   // Grow animation: reveal splits one by one, stop at full tree.
   // Chain breaks if `grown` ever leaves the dep list — each step must
   // reschedule the next one.
+  const currentCurve = curve[maxDepth - 1];
+  const curveTrainPts = useMemo(
+    () => curve.map((c, i) => `${8 + (i / 7) * 184},${56 - c.train * 48}`).join(" "),
+    [curve],
+  );
+  const curveTestPts = useMemo(
+    () => curve.map((c, i) => `${8 + (i / 7) * 184},${56 - c.test * 48}`).join(" "),
+    [curve],
+  );
+
   const growDone = shownSplits >= splits.length;
   const growingActive = growing && !growDone;
   const lastSplit = grown !== null && grown > 0 ? splits[grown - 1] : undefined;
@@ -447,20 +457,14 @@ export default function DecisionTree() {
                   <line key={g} x1="8" x2="192" y1={56 - g * 48} y2={56 - g * 48} stroke="currentColor" className="text-border" strokeWidth="1" strokeDasharray="3 3" />
                 ))}
                 <polyline
-                  points={[1, 2, 3, 4, 5, 6, 7, 8].map((d, i) => {
-                    const t = trainTree(train, { maxDepth: d, minSamplesLeaf: minLeaf });
-                    return `${8 + (i / 7) * 184},${56 - accuracy(t, train) * 48}`;
-                  }).join(" ")}
+                  points={curveTrainPts}
                   fill="none" stroke="var(--primary)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"
                 />
                 <polyline
-                  points={[1, 2, 3, 4, 5, 6, 7, 8].map((d, i) => {
-                    const t = trainTree(train, { maxDepth: d, minSamplesLeaf: minLeaf });
-                    return `${8 + (i / 7) * 184},${56 - accuracy(t, test) * 48}`;
-                  }).join(" ")}
+                  points={curveTestPts}
                   fill="none" stroke="#d97706" strokeWidth="2" strokeDasharray="5 3" strokeLinejoin="round" strokeLinecap="round"
                 />
-                <circle cx={8 + ((maxDepth - 1) / 7) * 184} cy={56 - accuracy(tree, test) * 48} r="4.5" fill="#d97706" stroke="var(--background)" strokeWidth="1.5" />
+                <circle cx={8 + ((maxDepth - 1) / 7) * 184} cy={56 - (currentCurve?.test ?? 0) * 48} r="4.5" fill="#d97706" stroke="var(--background)" strokeWidth="1.5" />
               </svg>
               <div className="flex justify-between text-[10px] text-muted-foreground tabular-nums">
                 <span>depth 1</span>
@@ -488,8 +492,8 @@ export default function DecisionTree() {
 
             <div className="rounded-md bg-muted/50 p-3 text-xs leading-relaxed">
               <span className="font-medium">Snapshot:</span> {stats.leaves} leaves ·{" "}
-              {stats.nodes} nodes · train {(accuracy(tree, train) * 100).toFixed(0)}% · test{" "}
-              {(accuracy(tree, test) * 100).toFixed(0)}%
+              {stats.nodes} nodes · train {((currentCurve?.train ?? 0) * 100).toFixed(0)}% · test{" "}
+              {((currentCurve?.test ?? 0) * 100).toFixed(0)}%
             </div>
 
             <div className="flex gap-2">

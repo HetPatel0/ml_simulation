@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -59,9 +59,16 @@ export default function PolynomialRegression() {
     setSim("points", v);
   const setDegree = (v: number | ((prev: number) => number)) =>
     setSim("degree", v);
-  const [coeffs, setCoeffs] = useState<number[]>([]);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const dragRafRef = useRef<number>(0);
+  const pendingDragRef = useRef<{ idx: number; x: number; y: number } | null>(null);
   const colors = useSimColors();
+
+  useEffect(() => {
+    return () => {
+      if (dragRafRef.current) cancelAnimationFrame(dragRafRef.current);
+    };
+  }, []);
 
   const width = size.width;
   const height = size.height;
@@ -122,12 +129,13 @@ export default function PolynomialRegression() {
     return res;
   }, []);
 
-  /* -------------------- Effects -------------------- */
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setDegree((d) => Math.min(d, Math.max(1, points.length - 1)));
-    setCoeffs(solve(points, degree));
-  }, [points, degree, solve]);
+  /* -------------------- Derived model -------------------- */
+  const maxDegree = Math.max(1, points.length - 1);
+  const effectiveDegree = Math.min(degree, maxDegree);
+  const coeffs = useMemo(
+    () => solve(points, effectiveDegree),
+    [points, effectiveDegree, solve],
+  );
 
   /* -------------------- Drawing -------------------- */
   useEffect(() => {
@@ -253,14 +261,23 @@ export default function PolynomialRegression() {
   const handleMove = (e: React.MouseEvent | React.TouchEvent) => {
     if (dragIdx === null) return;
     const m = getCoords(e);
-
-    setPoints((p) => {
-      const next = [...p];
-      next[dragIdx] = {
-        x: Math.max(-1.5, Math.min(1.5, m.x)),
-        y: Math.max(-1.5, Math.min(1.5, m.y)),
-      };
-      return next;
+    pendingDragRef.current = {
+      idx: dragIdx,
+      x: Math.max(-1.5, Math.min(1.5, m.x)),
+      y: Math.max(-1.5, Math.min(1.5, m.y)),
+    };
+    if (dragRafRef.current) return;
+    dragRafRef.current = requestAnimationFrame(() => {
+      dragRafRef.current = 0;
+      const pending = pendingDragRef.current;
+      pendingDragRef.current = null;
+      if (!pending) return;
+      setPoints((p) => {
+        if (!p[pending.idx]) return p;
+        const next = [...p];
+        next[pending.idx] = { x: pending.x, y: pending.y };
+        return next;
+      });
     });
   };
 
@@ -297,7 +314,7 @@ export default function PolynomialRegression() {
             filename: "polynomial-regression",
             colors,
             params: [
-              { label: "degree", value: degree },
+              { label: "degree", value: effectiveDegree },
               { label: "points", value: points.length },
             ],
           })
@@ -326,8 +343,8 @@ export default function PolynomialRegression() {
 
           <Slider
             min={1}
-            max={Math.max(1, points.length - 1)}
-            value={[degree]}
+            max={maxDegree}
+            value={[effectiveDegree]}
             onValueChange={([val]) => setDegree(val)}
           />
 

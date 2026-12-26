@@ -46,11 +46,31 @@ function prefetchPlotly() {
   document.head.appendChild(l);
 }
 
+let hoverTimer: ReturnType<typeof setTimeout> | null = null;
+
+function schedulePrefetchPlotly() {
+  if (hoverTimer) clearTimeout(hoverTimer);
+  hoverTimer = setTimeout(() => {
+    hoverTimer = null;
+    prefetchPlotly();
+  }, 150);
+}
+
+function cancelPrefetchPlotly() {
+  if (hoverTimer) {
+    clearTimeout(hoverTimer);
+    hoverTimer = null;
+  }
+}
+
 function wrapCard(card: ReactNode, sim: BrowserItem) {
-  // Hover intent on 3D cards starts the Plotly download
-  // before navigation — cached by the time the sim mounts.
+  // Short hover intent delay avoids downloading 1.6 MB Plotly on accidental sweeps.
   return PLOTLY_SIMS.has(sim.id) ? (
-    <div key={sim.id} onMouseEnter={prefetchPlotly}>
+    <div
+      key={sim.id}
+      onMouseEnter={schedulePrefetchPlotly}
+      onMouseLeave={cancelPrefetchPlotly}
+    >
       {card}
     </div>
   ) : (

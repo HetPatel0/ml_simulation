@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { CalloutBox } from "@/components/articles/components/CalloutBox";
-import { MathBlock } from "@/components/articles/components/MathBlock";
 import { cn } from "@/lib/utils";
 import SimHeader from "./sim-header";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
@@ -365,8 +364,18 @@ export default function NaiveBayesGaussian() {
               </p>
             </div>
 
-            <div className="rounded-lg bg-muted/50 px-3 py-2 text-center">
-              <MathBlock display="inline" formula="P(y \mid x) \propto P(y) \cdot \mathcal{N}(x; \mu_y, \sigma_y)" />
+            <div className="rounded-lg bg-muted/50 px-3 py-2 text-center font-serif text-sm">
+              <span className="italic">P</span>(<span className="italic">y</span> |{" "}
+              <span className="italic">x</span>) ∝ <span className="italic">P</span>(
+              <span className="italic">y</span>) · 𝒩(<span className="italic">x</span>; μ
+              <sub>
+                <span className="italic">y</span>
+              </sub>
+              , σ
+              <sub>
+                <span className="italic">y</span>
+              </sub>
+              )
             </div>
 
             <div className="flex gap-2">

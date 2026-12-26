@@ -141,18 +141,25 @@ export default function SVRVisualizer() {
     const cy = height / 2;
     const scale = width / 2.5;
 
+    // Sample predict(x) once per frame and reuse for tube + curve.
+    const step = 4;
+    const count = Math.floor(width / step) + 1;
+    const preds = new Float64Array(count);
+    for (let idx = 0; idx < count; idx++) {
+      const i = idx * step;
+      preds[idx] = predict((i - cx) / scale);
+    }
+
     // Epsilon tube
     ctx.fillStyle = "rgba(37, 99, 235, 0.12)";
     ctx.beginPath();
-    for (let i = 0; i <= width; i += 4) {
-      const x = (i - cx) / scale;
-      const y = predict(x) + epsilon;
-      ctx.lineTo(i, -y * scale + cy);
+    for (let idx = 0; idx < count; idx++) {
+      const i = idx * step;
+      ctx.lineTo(i, -(preds[idx] + epsilon) * scale + cy);
     }
-    for (let i = width; i >= 0; i -= 4) {
-      const x = (i - cx) / scale;
-      const y = predict(x) - epsilon;
-      ctx.lineTo(i, -y * scale + cy);
+    for (let idx = count - 1; idx >= 0; idx--) {
+      const i = idx * step;
+      ctx.lineTo(i, -(preds[idx] - epsilon) * scale + cy);
     }
     ctx.closePath();
     ctx.fill();
@@ -161,10 +168,9 @@ export default function SVRVisualizer() {
     ctx.strokeStyle = colors.primary;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    for (let i = 0; i <= width; i += 4) {
-      const x = (i - cx) / scale;
-      const y = predict(x);
-      ctx.lineTo(i, -y * scale + cy);
+    for (let idx = 0; idx < count; idx++) {
+      const i = idx * step;
+      ctx.lineTo(i, -preds[idx] * scale + cy);
     }
     ctx.stroke();
 
@@ -249,12 +255,6 @@ export default function SVRVisualizer() {
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [draw, trainStep, containerRef, ensureRunning]);
-
-  // Redraw on parameter / data changes even when the loop is parked.
-  useEffect(() => {
-    draw();
-    ensureRunning();
-  }, [draw, ensureRunning]);
 
   /* ---------- Interaction: drag to move, right-click to delete ---------- */
   const dragIdxRef = useRef<number | null>(null);

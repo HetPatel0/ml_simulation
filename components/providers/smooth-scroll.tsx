@@ -4,9 +4,9 @@ import { useEffect } from "react";
 import type Lenis from "lenis";
 
 /**
- * Lazy Lenis host. The 21 KB library is imported after the page is idle, so
- * it never blocks the hero or article first paint. Desktop + no-reduced-motion
- * only; touch devices keep native scrolling.
+ * Lazy, sleep-on-idle Lenis host. The library is imported after the page is
+ * idle, and the rAF loop only runs while scrolling or settling — 0 frames
+ * spent when the page is sitting still. Desktop + no-reduced-motion only.
  */
 export function SmoothScroll() {
   useEffect(() => {
@@ -18,10 +18,52 @@ export function SmoothScroll() {
     let lenis: Lenis | null = null;
     let rafId = 0;
     let cancelled = false;
+    let wakeUntil = 0;
 
     const raf = (time: number) => {
-      lenis?.raf(time);
-      rafId = requestAnimationFrame(raf);
+      rafId = 0;
+      if (!lenis || document.hidden) return;
+      lenis.raf(time);
+      if (lenis.isScrolling || Math.abs(lenis.velocity) > 0.01 || time < wakeUntil) {
+        rafId = requestAnimationFrame(raf);
+      }
+    };
+
+    const wake = () => {
+      if (!lenis || document.hidden) return;
+      wakeUntil = performance.now() + 250;
+      if (!rafId) rafId = requestAnimationFrame(raf);
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        wake();
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === "ArrowDown" ||
+        e.key === "ArrowUp" ||
+        e.key === "PageDown" ||
+        e.key === "PageUp" ||
+        e.key === "Home" ||
+        e.key === "End" ||
+        e.key === " "
+      ) {
+        wake();
+      }
+    };
+
+    const onAnchorClick = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.closest?.('a[href^="#"]')) {
+        wake();
+      }
     };
 
     const start = async () => {
@@ -34,8 +76,13 @@ export function SmoothScroll() {
         smoothWheel: true,
         allowNestedScroll: true,
         anchors: true,
+        autoRaf: false,
       });
-      rafId = requestAnimationFrame(raf);
+
+      window.addEventListener("wheel", wake, { passive: true });
+      window.addEventListener("touchmove", wake, { passive: true });
+      window.addEventListener("keydown", onKeyDown, { passive: true });
+      document.addEventListener("click", onAnchorClick, true);
     };
 
     const requestIdle = window.requestIdleCallback?.bind(window);
@@ -44,22 +91,21 @@ export function SmoothScroll() {
       ? requestIdle(() => void start(), { timeout: 1800 })
       : window.setTimeout(() => void start(), 1200);
 
-    const onVisibility = () => {
-      if (!lenis) return;
-      cancelAnimationFrame(rafId);
-      if (!document.hidden) rafId = requestAnimationFrame(raf);
-    };
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       cancelled = true;
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("wheel", wake);
+      window.removeEventListener("touchmove", wake);
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("click", onAnchorClick, true);
       if (cancelIdle) {
         cancelIdle(idle);
       } else {
         window.clearTimeout(idle);
       }
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
       lenis?.destroy();
       lenis = null;
     };

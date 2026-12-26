@@ -68,11 +68,10 @@ function TrailLine({
 }) {
   const { x1, y1, x2, y2, blueRank } = trail;
   const style = {
-    // One or two trails turn blue at once; the shuffled order includes all 18.
+    // Staggered stroke-dashoffset draw; compositor-friendly without repainting stroke color.
     "--trail-delay": `${((index * 0.37) % 3.2).toFixed(2)}s`,
     "--trail-duration": `${(2.2 + (index % 4) * 0.4).toFixed(2)}s`,
     "--trail-opacity": 0.35,
-    "--blue-delay": `${(-blueRank * 1.1).toFixed(2)}s`,
   } as CSSProperties;
 
   return (
@@ -82,10 +81,10 @@ function TrailLine({
       y1={y1}
       x2={x2}
       y2={y2}
-      stroke="currentColor"
+      stroke={blueRank < 2 ? "var(--primary)" : "currentColor"}
       strokeWidth={0.06}
       strokeLinecap="round"
-      className="trail trail-blue-pass text-muted-foreground"
+      className="trail text-muted-foreground"
       style={style}
     />
   );

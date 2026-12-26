@@ -267,6 +267,10 @@ export default function LogisticTrainingSim() {
 
   useEffect(() => {
     generateData();
+    return () => {
+      isTrainingRef.current = false;
+      if (reqIdRef.current) cancelAnimationFrame(reqIdRef.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

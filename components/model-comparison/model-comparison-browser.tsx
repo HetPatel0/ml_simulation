@@ -21,9 +21,19 @@ import {
 } from "@ui-sdk/react/select";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { averageScores, familyProfilesById, getModelScores, getModelSpeedTip, type ModelScores, type ModelSpec } from "@/lib/model-comparison";
+import {
+  averageScores,
+  getModelScores,
+  getModelSpeedTip,
+  type FamilyProfile,
+  type ModelScores,
+  type ModelSpec,
+} from "@/lib/model-comparison-utils";
 
-type Props = { models: ModelSpec[] };
+type Props = {
+  models: ModelSpec[];
+  familyProfiles: Record<string, FamilyProfile>;
+};
 
 type SelectedItem = { type: "model" | "family"; id: string };
 
@@ -155,12 +165,16 @@ function familyId(family: string) {
   return family.toLowerCase().replace(/[ /]/g, "-");
 }
 
-function getFamilySummary(family: string, models: ModelSpec[]) {
+function getFamilySummary(
+  family: string,
+  models: ModelSpec[],
+  familyProfiles: Record<string, FamilyProfile>,
+) {
   const familyModels = models.filter((m) => m.family === family);
   const rep = familyModels[0];
   if (!rep) return null;
 
-  const profile = familyProfilesById[family];
+  const profile = familyProfiles[family];
   const tasksStr = Array.from(new Set(familyModels.map((m) => m.task))).join(", ");
 
   return {
@@ -177,8 +191,8 @@ function getFamilySummary(family: string, models: ModelSpec[]) {
     training: profile?.training ?? rep.training,
     prediction: profile?.prediction ?? rep.prediction,
     probability: profile?.probability ?? rep.probability,
-    speedTip: profile?.speedTip ?? getModelSpeedTip(rep),
-    scores: averageScores(familyModels),
+    speedTip: profile?.speedTip ?? getModelSpeedTip(rep, familyProfiles),
+    scores: averageScores(familyModels, familyProfiles),
     strengths: profile?.strengths ?? Array.from(new Set(familyModels.flatMap((m) => m.strengths))).slice(0, 5),
     limitations: profile?.limitations ?? Array.from(new Set(familyModels.flatMap((m) => m.limitations))).slice(0, 5),
     tips: profile?.tips ?? Array.from(new Set(familyModels.flatMap((m) => m.tips))).slice(0, 5),
@@ -194,8 +208,8 @@ type Column =
   | { type: "model"; model: ModelSpec }
   | { type: "family"; family: FamilySpec };
 
-function columnScores(column: Column): ModelScores {
-  return column.type === "model" ? getModelScores(column.model) : column.family.scores;
+function columnScores(column: Column, familyProfiles: Record<string, FamilyProfile>): ModelScores {
+  return column.type === "model" ? getModelScores(column.model, familyProfiles) : column.family.scores;
 }
 
 function columnName(column: Column) {
@@ -221,8 +235,14 @@ function formatList(items: string[]) {
   return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
 }
 
-function recommendationReason(model: ModelSpec, task: RecTask, size: RecSize, priority: RecPriority) {
-  const scores = getModelScores(model);
+function recommendationReason(
+  model: ModelSpec,
+  task: RecTask,
+  size: RecSize,
+  priority: RecPriority,
+  familyProfiles: Record<string, FamilyProfile>,
+) {
+  const scores = getModelScores(model, familyProfiles);
   const context = `${size.toLowerCase()} ${task.toLowerCase()}`;
 
   if (priority === "Balanced") {
@@ -239,14 +259,18 @@ function recommendationReason(model: ModelSpec, task: RecTask, size: RecSize, pr
   return `Shortlisted for accuracy on ${task.toLowerCase()} tasks; ${model.why}`;
 }
 
-const unifiedRows: { label: string; model: (model: ModelSpec) => string; family: (family: FamilySpec) => string }[] = [
+const unifiedRows: {
+  label: string;
+  model: (model: ModelSpec, familyProfiles: Record<string, FamilyProfile>) => string;
+  family: (family: FamilySpec) => string;
+}[] = [
   { label: "Best for", model: (m) => m.task, family: (f) => f.task },
   { label: "Core idea", model: (m) => m.summary, family: (f) => f.coreAssumption },
   { label: "Feature scaling", model: (m) => m.scaling, family: (f) => f.scaling },
   { label: "Interpretability", model: (m) => m.interpretability, family: (f) => f.interpretability },
   { label: "Training cost", model: (m) => m.training, family: (f) => f.training },
   { label: "Prediction cost", model: (m) => m.prediction, family: (f) => f.prediction },
-  { label: "Speed tip", model: (m) => plainSpeedTip(getModelSpeedTip(m)), family: (f) => plainSpeedTip(f.speedTip) },
+  { label: "Speed tip", model: (m, fp) => plainSpeedTip(getModelSpeedTip(m, fp)), family: (f) => plainSpeedTip(f.speedTip) },
   { label: "Probability output", model: (m) => m.probability, family: (f) => f.probability },
   { label: "When to use", model: (m) => m.when, family: (f) => f.when },
   { label: "Why use it", model: (m) => m.why, family: (f) => f.why },
@@ -422,7 +446,7 @@ function MobileInfoTooltip({ content, label }: { content: React.ReactNode; label
   );
 }
 
-export function ModelComparisonBrowser({ models }: Props) {
+export function ModelComparisonBrowser({ models, familyProfiles }: Props) {
   const [selected, setSelected] = React.useState<SelectedItem[]>([]);
   const [query, setQuery] = React.useState("");
   const [directoryExpanded, setDirectoryExpanded] = React.useState(false);
@@ -473,9 +497,9 @@ export function ModelComparisonBrowser({ models }: Props) {
 
   const familySpecs = React.useMemo(
     () => Array.from(new Set(models.map((model) => model.family)))
-      .map((family) => getFamilySummary(family, models))
+      .map((family) => getFamilySummary(family, models, familyProfiles))
       .filter(Boolean) as FamilySpec[],
-    [models]
+    [models, familyProfiles]
   );
 
   const modelById = React.useMemo(() => new Map(models.map((model) => [model.id, model])), [models]);
@@ -491,13 +515,13 @@ export function ModelComparisonBrowser({ models }: Props) {
   }), [selected, modelById, familyById]);
 
   const scoreWinners = React.useMemo(() => scoreRows.map((row) => {
-    const entries = columns.map((column) => ({ column, score: columnScores(column)[row.key] }));
+    const entries = columns.map((column) => ({ column, score: columnScores(column, familyProfiles)[row.key] }));
     const best = entries.reduce((max, entry) => Math.max(max, entry.score), 0);
     return { ...row, entries, best, winners: entries.filter((entry) => entry.score === best) };
   }), [columns]);
 
   const overallRanking = React.useMemo(() => columns.map((column) => {
-    const scores = columnScores(column);
+    const scores = columnScores(column, familyProfiles);
     const average = scoreRows.reduce((sum, row) => sum + scores[row.key], 0) / scoreRows.length;
     return { column, average };
   }).sort((a, b) => b.average - a.average), [columns]);
@@ -507,8 +531,8 @@ export function ModelComparisonBrowser({ models }: Props) {
   const overallRunnerUp = overallTop ? overallRanking.find((entry) => entry.average < overallTop.average) : undefined;
   const overallTradeoff = React.useMemo(() => {
     if (!overallTop || !overallRunnerUp) return null;
-    const topScores = columnScores(overallTop.column);
-    const runnerScores = columnScores(overallRunnerUp.column);
+    const topScores = columnScores(overallTop.column, familyProfiles);
+    const runnerScores = columnScores(overallRunnerUp.column, familyProfiles);
     return {
       topWins: scoreRows.filter((row) => topScores[row.key] > runnerScores[row.key]).map((row) => row.label.toLowerCase()),
       runnerWins: scoreRows.filter((row) => runnerScores[row.key] > topScores[row.key]).map((row) => row.label.toLowerCase()),
@@ -867,7 +891,7 @@ export function ModelComparisonBrowser({ models }: Props) {
                       <th scope="row" className="sticky left-0 z-10 border-r-2 border-border bg-white px-4 py-4 text-left font-extrabold text-black shadow-[4px_0_8px_-8px_rgba(0,0,0,0.8)] dark:bg-black dark:text-white">{row.label}</th>
                       {columns.map((column) => (
                         <td key={`${column.type}-${column.type === "model" ? column.model.id : column.family.id}`} className="border-l border-border/60 px-4 py-4 leading-6 text-muted-foreground">
-                          {column.type === "model" ? row.model(column.model) : row.family(column.family)}
+                          {column.type === "model" ? row.model(column.model, familyProfiles) : row.family(column.family)}
                         </td>
                       ))}
                     </tr>
@@ -912,7 +936,7 @@ export function ModelComparisonBrowser({ models }: Props) {
                         <SpecList items={model.tips} />
                         <div className="mt-5 rounded-xl border border-primary/20 bg-primary/5 p-3">
                           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">Fast train/test tip</p>
-                          <SpeedTip text={getModelSpeedTip(model)} />
+                          <SpeedTip text={getModelSpeedTip(model, familyProfiles)} />
                         </div>
                         <p className="mb-2 mt-5 text-xs font-semibold uppercase tracking-[0.14em] text-primary">Better alternatives</p>
                         <ul className="space-y-2 text-sm leading-6 text-muted-foreground">
@@ -1027,7 +1051,7 @@ export function ModelComparisonBrowser({ models }: Props) {
                   </div>
                   <Button size="sm" variant={active ? "default" : "outline"} onClick={() => toggleItem({ type: "model", id: model.id })} disabled={!active && selected.length >= 3} className="h-7 shrink-0 px-2 text-xs">{active ? "Added" : "Add"}</Button>
                 </div>
-                <p className="mt-2 text-xs leading-5 text-muted-foreground"><span className="font-medium text-foreground">Why this pick:</span> {recommendationReason(model, recTask, recSize, recPriority)}</p>
+                <p className="mt-2 text-xs leading-5 text-muted-foreground"><span className="font-medium text-foreground">Why this pick:</span> {recommendationReason(model, recTask, recSize, recPriority, familyProfiles)}</p>
                 <p className="mt-1 text-xs leading-5 text-muted-foreground"><span className="font-medium text-foreground">Good when:</span> {model.when}</p>
               </div>
             );

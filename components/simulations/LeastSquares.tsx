@@ -244,7 +244,7 @@ export default function LeastSquares() {
         </Card>
       </div>
       <Card className="w-full overflow-hidden border-2 border-dashed bg-background">
-        <div ref={containerRef} className="relative w-full flex justify-center bg-[url('/grid-pattern.svg')]">
+        <div ref={containerRef} className="relative w-full flex justify-center">
           <canvas
             ref={canvasRef}
             width={size.width}

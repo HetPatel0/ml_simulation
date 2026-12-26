@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Slider } from "@/components/ui/slider";
 import { CalloutBox } from "@/components/articles/components/CalloutBox";
-import { MathBlock } from "@/components/articles/components/MathBlock";
 import { cn } from "@/lib/utils";
 import SimHeader from "./sim-header";
 import {
@@ -283,11 +282,25 @@ export default function NaiveBayes() {
         </Card>
       </div>
 
-      <div className="rounded-lg bg-muted/50 px-3 py-2 text-center">
-        <MathBlock
-          display="inline"
-          formula="P(y \mid x_1, \ldots, x_n) \propto P(y) \prod_{j=1}^{n} P(x_j \mid y)"
-        />
+      <div className="rounded-lg bg-muted/50 px-3 py-2 text-center font-serif text-base">
+        <span className="italic">P</span>(
+        <span className="italic">y</span> | <span className="italic">x</span>
+        <sub>1</sub>, …, <span className="italic">x</span>
+        <sub>
+          <span className="italic">n</span>
+        </sub>
+        ) ∝ <span className="italic">P</span>(<span className="italic">y</span>) ∏
+        <sub>
+          <span className="italic">j</span>=1
+        </sub>
+        <sup>
+          <span className="italic">n</span>
+        </sup>{" "}
+        <span className="italic">P</span>(<span className="italic">x</span>
+        <sub>
+          <span className="italic">j</span>
+        </sub>{" "}
+        | <span className="italic">y</span>)
       </div>
 
       <CalloutBox type="tip" title="What to try">

@@ -1,7 +1,6 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo } from "react";
 import SimHeader from "./sim-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -30,7 +29,6 @@ export default function LinearRegressionInteractive() {
   const points = sim.points;
   const setPoints = (v: Point[] | ((prev: Point[]) => Point[])) =>
     setSim("points", v);
-  const [stats, setStats] = useState({ m: 0, b: 0, r: 0 });
 
   // Constants
   const width = size.width;
@@ -38,8 +36,8 @@ export default function LinearRegressionInteractive() {
   const colors = useSimColors();
 
   // --- Math ---
-  const calculateRegression = (pts: Point[]) => {
-    const n = pts.length;
+  const stats = useMemo(() => {
+    const n = points.length;
     if (n < 2) return { m: 0, b: 0, r: 0 };
 
     let sumX = 0,
@@ -48,7 +46,7 @@ export default function LinearRegressionInteractive() {
       sumX2 = 0,
       sumY2 = 0;
 
-    for (const p of pts) {
+    for (const p of points) {
       sumX += p.x;
       sumY += p.y;
       sumXY += p.x * p.y;
@@ -69,7 +67,7 @@ export default function LinearRegressionInteractive() {
     const r = denominatorR === 0 ? 0 : numeratorR / denominatorR;
 
     return { m, b, r };
-  };
+  }, [points]);
 
   // --- Handlers ---
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -82,20 +80,20 @@ export default function LinearRegressionInteractive() {
     const y = (e.clientY - rect.top) * (size.height / rect.height);
 
     // Flip Y for storage (Cartesian)
-    setPoints([...points, { x, y: height - y }]);
+    setPoints((prev) => [...prev, { x, y: height - y }]);
   };
 
   const clearPoints = () => setPoints([]);
 
   const generateRandom = () => {
-    const newPoints = [];
+    const newPoints: Point[] = [];
     for (let i = 0; i < 10; i++) {
       const rx = Math.random() * width;
       let ry = rx * 0.5 + Math.random() * 100;
       if (ry > height) ry = height - 10;
       newPoints.push({ x: rx, y: ry });
     }
-    setPoints([...points, ...newPoints]);
+    setPoints((prev) => [...prev, ...newPoints]);
   };
 
   // --- Drawing ---
@@ -125,8 +123,7 @@ export default function LinearRegressionInteractive() {
       ctx.stroke();
     }
 
-    const { m, b, r } = calculateRegression(points);
-    setStats({ m, b, r });
+    const { m, b } = stats;
 
     if (points.length >= 2) {
       // Draw Residuals (fixed destructive color)
@@ -161,7 +158,7 @@ export default function LinearRegressionInteractive() {
       ctx.arc(p.x, height - p.y, 6, 0, Math.PI * 2);
       ctx.fill();
     }
-  }, [points, size, width, height, colors]);
+  }, [points, stats, width, height, colors, canvasRef]);
 
   return (
     <div className="flex flex-col gap-6 mb-8 items-center w-full max-w-5xl mx-auto">

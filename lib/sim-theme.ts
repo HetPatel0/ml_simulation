@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 /**
  * Shared canvas tokens for the 2D (and 3D) simulations.
@@ -44,6 +44,11 @@ const CSS_TOKEN_KEYS: Record<keyof SimColors, string> = {
   subtle: "--sim-subtle",
 };
 
+const SERVER_SNAPSHOT: SimColors = { ...SIM_COLORS };
+let cachedSnapshot: SimColors | null = null;
+let sharedObserver: MutationObserver | null = null;
+const listeners = new Set<() => void>();
+
 /**
  * Reads live `--sim-*` CSS custom properties from `document.documentElement`,
  * falling back to `SIM_COLORS` or `SIM_COLORS_DARK`.
@@ -66,26 +71,41 @@ export function getSimColors(): SimColors {
   return resolved;
 }
 
-/**
- * Reactive canvas palette wired to the active `.dark` theme class and `--sim-*`
- * CSS tokens. Triggers a re-render whenever the theme changes.
- */
-export function useSimColors(): SimColors {
-  const [colors, setColors] = useState<SimColors>(() => getSimColors());
+function getClientSnapshot(): SimColors {
+  if (!cachedSnapshot) {
+    cachedSnapshot = getSimColors();
+  }
+  return cachedSnapshot;
+}
 
-  useEffect(() => {
-    const sync = () => setColors(getSimColors());
-    sync();
-
-    const observer = new MutationObserver(sync);
-    observer.observe(document.documentElement, {
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  if (typeof document !== "undefined" && !sharedObserver) {
+    sharedObserver = new MutationObserver(() => {
+      cachedSnapshot = getSimColors();
+      listeners.forEach((cb) => cb());
+    });
+    sharedObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["class"],
     });
-    return () => observer.disconnect();
-  }, []);
+  }
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0 && sharedObserver) {
+      sharedObserver.disconnect();
+      sharedObserver = null;
+      cachedSnapshot = null;
+    }
+  };
+}
 
-  return colors;
+/**
+ * Reactive canvas palette wired to the active `.dark` theme class and `--sim-*`
+ * CSS tokens. Uses a single shared MutationObserver across all mounted sims.
+ */
+export function useSimColors(): SimColors {
+  return useSyncExternalStore(subscribe, getClientSnapshot, () => SERVER_SNAPSHOT);
 }
 
 /**

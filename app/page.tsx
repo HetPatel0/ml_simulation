@@ -6,7 +6,6 @@ import { LearnMoreSection } from "@/components/hero/LearnMoreSection";
 import { FeaturedSection } from "@/components/hero/FeaturedSection";
 import { NewsletterCTA } from "@/components/newsletter/newsletter-cta";
 import { CTASection } from "@/components/hero/CTASection";
-import { SeasonalSnowfall } from "@/components/fun/seasonal-snowfall";
 
 export const metadata: Metadata = {
   title: "ML Simulations - Interactive Machine Learning Education",
@@ -18,7 +17,6 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <div className="min-h-screen">
-      <SeasonalSnowfall />
       <HeroSection />
       <StatsSection />
       <ApproachSection />

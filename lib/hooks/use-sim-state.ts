@@ -26,7 +26,29 @@ export type SimValues<S extends SimSchema> = {
 function defaultEqual<T>(a: T, b: T): boolean {
   if (Object.is(a, b)) return true;
   if (typeof a === "object" && typeof b === "object" && a !== null && b !== null) {
-    return JSON.stringify(a) === JSON.stringify(b);
+    if (Array.isArray(a) && Array.isArray(b)) {
+      if (a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i++) {
+        if (!defaultEqual(a[i], b[i])) return false;
+      }
+      return true;
+    }
+    if (Array.isArray(a) || Array.isArray(b)) return false;
+    const keysA = Object.keys(a);
+    const keysB = Object.keys(b);
+    if (keysA.length !== keysB.length) return false;
+    for (const k of keysA) {
+      if (
+        !Object.prototype.hasOwnProperty.call(b, k) ||
+        !defaultEqual(
+          (a as Record<string, unknown>)[k],
+          (b as Record<string, unknown>)[k],
+        )
+      ) {
+        return false;
+      }
+    }
+    return true;
   }
   return false;
 }
@@ -286,7 +308,6 @@ export function useSimState<S extends SimSchema>(
   schemaRef.current = schema;
 
   const [state, setState] = useState<SimValues<S>>(() => getDefaults(schema));
-  const [hydrated, setHydrated] = useState(false);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -306,15 +327,14 @@ export function useSimState<S extends SimSchema>(
     }
   }, []);
 
-  // Hydrate once on mount from the URL query string.
+  // Hydrate once on mount without triggering an extra render when URL has no params.
   useEffect(() => {
     const { values, hasAny } = parseFromSearch(schemaRef.current, window.location.search);
+    hydratedRef.current = true;
     if (hasAny) {
       stateRef.current = values;
       setState(values);
     }
-    hydratedRef.current = true;
-    setHydrated(true);
   }, []);
 
   // Flush pending URL updates when Share dispatches `sim:flush-url` or page hides.
@@ -334,7 +354,7 @@ export function useSimState<S extends SimSchema>(
 
   // Debounced sync of non-default values into the address bar.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydratedRef.current) return;
     if (timerRef.current !== null) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(writeUrlNow, debounceMs);
     return () => {
@@ -343,7 +363,7 @@ export function useSimState<S extends SimSchema>(
         timerRef.current = null;
       }
     };
-  }, [state, hydrated, debounceMs, writeUrlNow]);
+  }, [state, debounceMs, writeUrlNow]);
 
   const set = useCallback(
     <K extends keyof S>(
@@ -394,5 +414,5 @@ export function useSimState<S extends SimSchema>(
     return false;
   }, [state]);
 
-  return { state, set, patch, reset, isDirty, hydrated, flushUrl: writeUrlNow };
+  return { state, set, patch, reset, isDirty, flushUrl: writeUrlNow };
 }

@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { markdownForPath, AGENT_LLMS_TXT, AGENT_SITEMAP } from "@/lib/agent-markdown";
+
+const AGENT_LLMS_TXT = "https://mlsimulation.vercel.app/llms.txt";
+const AGENT_SITEMAP = "https://mlsimulation.vercel.app/sitemap.xml";
 
 const MARKDOWN_HEADERS = {
   "Content-Type": "text/markdown; charset=utf-8",
@@ -21,10 +23,12 @@ function wantsMarkdown(accept: string | null): boolean {
 /**
  * Content negotiation for agents. Requests that explicitly ask for
  * `Accept: text/markdown` receive a Markdown document (and a Markdown 404 for
- * unknown paths). Everyone else continues to receive the normal HTML app.
+ * unknown paths). The Markdown builder is lazily imported so normal HTML
+ * requests never eagerly parse site metadata/cheatsheet catalogs.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   if (wantsMarkdown(request.headers.get("accept"))) {
+    const { markdownForPath } = await import("@/lib/agent-markdown");
     const document = markdownForPath(request.nextUrl.pathname);
     return new NextResponse(document.body, {
       status: document.status,
