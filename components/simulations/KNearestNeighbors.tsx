@@ -11,6 +11,14 @@ import { MathBlock } from "@/components/articles/components/MathBlock";
 import SimHeader from "./sim-header";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
 import { useSimColors } from "@/lib/sim-theme";
+import { exportCanvasSnapshot } from "@/lib/sim-export";
+import {
+  boolParam,
+  enumParam,
+  numberParam,
+  pointParam,
+  useSimState,
+} from "@/lib/hooks/use-sim-state";
 
 type Label = 0 | 1 | 2 | 3;
 type Pt = { x: number; y: number; label: Label; test?: boolean };
@@ -157,20 +165,52 @@ function Segmented<T extends string | number>({
   );
 }
 
+const METRICS = ["euclidean", "manhattan"] as const;
+const WEIGHTINGS = ["uniform", "distance"] as const;
+
+const SIM_SCHEMA = {
+  seed: numberParam(42, { min: 0, max: 1e9, int: true }),
+  groups: numberParam(2, { min: 2, max: 4, int: true }),
+  k: numberParam(5, { min: 1, max: 15, int: true }),
+  metric: enumParam<readonly Metric[]>("euclidean", METRICS),
+  weighting: enumParam<readonly Weighting[]>("uniform", WEIGHTINGS),
+  scaled: boolParam(false),
+  boundary: boolParam(false),
+  query: pointParam(null, { min: -RANGE, max: RANGE, decimals: 2 }),
+};
+
 export default function KNearestNeighbors() {
   const { containerRef, canvasRef, size } = useResponsiveCanvas({
     maxWidth: 640,
     aspectRatio: 1,
   });
   const colors = useSimColors();
-  const [seed, setSeed] = useState(42);
-  const [groups, setGroups] = useState(2);
-  const [k, setK] = useState(5);
-  const [metric, setMetric] = useState<Metric>("euclidean");
-  const [weighting, setWeighting] = useState<Weighting>("uniform");
-  const [scaled, setScaled] = useState(false);
-  const [query, setQuery] = useState<{ x: number; y: number } | null>(null);
-  const [showBoundary, setShowBoundary] = useState(false);
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const {
+    seed,
+    groups,
+    k,
+    metric,
+    weighting,
+    scaled,
+    boundary: showBoundary,
+    query,
+  } = sim;
+  const setSeed = (v: number) => setSim("seed", v);
+  const setGroups = (v: number) => setSim("groups", v);
+  const setK = (v: number | ((prev: number) => number)) => setSim("k", v);
+  const setMetric = (v: Metric) => setSim("metric", v);
+  const setWeighting = (v: Weighting) => setSim("weighting", v);
+  const setScaled = (v: boolean | ((prev: boolean) => boolean)) =>
+    setSim("scaled", v);
+  const setQuery = (v: { x: number; y: number } | null) => setSim("query", v);
+  const setShowBoundary = (v: boolean | ((prev: boolean) => boolean)) =>
+    setSim("boundary", v);
   const [sweeping, setSweeping] = useState(false);
 
   const points = useMemo(() => makeBlobs(seed, groups), [seed, groups]);
@@ -387,6 +427,27 @@ export default function KNearestNeighbors() {
       <SimHeader
         title="K-Nearest Neighbors"
         subtitle="Click anywhere — the k closest points vote on its label."
+        isDirty={isDirty}
+        onReset={() => {
+          setSweeping(false);
+          resetSim();
+        }}
+        onExport={() =>
+          exportCanvasSnapshot({
+            canvas: canvasRef.current,
+            title: "K-Nearest Neighbors",
+            filename: "k-nearest-neighbors",
+            colors,
+            params: [
+              { label: "k", value: k },
+              { label: "groups", value: groups },
+              { label: "metric", value: metric },
+              { label: "weighting", value: weighting },
+              { label: "scaled", value: scaled },
+              { label: "seed", value: seed },
+            ],
+          })
+        }
       />
 
       <div className="flex flex-col gap-6 lg:flex-row">

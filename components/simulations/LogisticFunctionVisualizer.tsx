@@ -1,12 +1,19 @@
 /* eslint-disable prefer-const */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import SimHeader from "./sim-header";
 import { Slider } from "@/components/ui/slider";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
 import { useSimColors } from "@/lib/sim-theme";
+import { exportCanvasSnapshot } from "@/lib/sim-export";
+import { numberParam, useSimState } from "@/lib/hooks/use-sim-state";
+
+const SIM_SCHEMA = {
+  w: numberParam(1.0, { min: -5, max: 5, decimals: 1 }),
+  b: numberParam(0.0, { min: -10, max: 10, decimals: 1 }),
+};
 
 export default function LogisticFunctionVisualizer() {
   const { containerRef, canvasRef, size } = useResponsiveCanvas({
@@ -15,8 +22,15 @@ export default function LogisticFunctionVisualizer() {
   });
 
   // State for Weight (slope) and Bias (shift)
-  const [w, setW] = useState(1.0);
-  const [b, setB] = useState(0.0);
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const { w, b } = sim;
+  const setW = (v: number) => setSim("w", v);
+  const setB = (v: number) => setSim("b", v);
   const simColors = useSimColors();
   const colors = {
     ...simColors,
@@ -135,6 +149,20 @@ export default function LogisticFunctionVisualizer() {
       <SimHeader
         title="Logistic Function Visualizer"
         subtitle="Understand how Weight (w) and Bias (b) shape the S-curve."
+        isDirty={isDirty}
+        onReset={resetSim}
+        onExport={() =>
+          exportCanvasSnapshot({
+            canvas: canvasRef.current,
+            title: "Logistic Function Visualizer",
+            filename: "logistic-function",
+            colors: simColors,
+            params: [
+              { label: "w", value: w.toFixed(1) },
+              { label: "b", value: b.toFixed(1) },
+            ],
+          })
+        }
       />
 
       <Card className="w-full">

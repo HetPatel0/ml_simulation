@@ -1,8 +1,14 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useCallback, useRef } from "react";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
+import { exportCanvasSnapshot } from "@/lib/sim-export";
+import {
+  enumParam,
+  numberParam,
+  useSimState,
+} from "@/lib/hooks/use-sim-state";
 import { Slider } from "@/components/ui/slider";
 import {
   Select,
@@ -25,6 +31,18 @@ type Point = {
   y: number;
 };
 
+const KERNELS = ["rbf", "poly", "linear"] as const;
+
+const SIM_SCHEMA = {
+  kernel: enumParam<readonly KernelType[]>("rbf", KERNELS),
+  gamma: numberParam(3, { min: 0.1, max: 10, decimals: 2 }),
+  degree: numberParam(2, { min: 2, max: 5, int: true }),
+  coeff: numberParam(1, { min: 0, max: 5, decimals: 2 }),
+  epsilon: numberParam(0.1, { min: 0.01, max: 0.5, decimals: 2 }),
+  C: numberParam(10, { min: 1, max: 100, decimals: 1 }),
+  lr: numberParam(0.01, { min: 0.001, max: 0.1, decimals: 3 }),
+};
+
 export default function SVRVisualizer() {
   const { containerRef, canvasRef, size } = useResponsiveCanvas({
     maxWidth: 700,
@@ -39,13 +57,20 @@ export default function SVRVisualizer() {
   const biasRef = useRef(0);
 
   /* ---------- UI state ---------- */
-  const [kernel, setKernel] = useState<KernelType>("rbf");
-  const [gamma, setGamma] = useState(3);
-  const [degree, setDegree] = useState(2);
-  const [coeff, setCoeff] = useState(1);
-  const [epsilon, setEpsilon] = useState(0.1);
-  const [C, setC] = useState(10);
-  const [lr, setLr] = useState(0.01);
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const { kernel, gamma, degree, coeff, epsilon, C, lr } = sim;
+  const setKernel = (v: KernelType) => setSim("kernel", v);
+  const setGamma = (v: number) => setSim("gamma", v);
+  const setDegree = (v: number) => setSim("degree", v);
+  const setCoeff = (v: number) => setSim("coeff", v);
+  const setEpsilon = (v: number) => setSim("epsilon", v);
+  const setC = (v: number) => setSim("C", v);
+  const setLr = (v: number) => setSim("lr", v);
 
   /* ---------- Kernel ---------- */
   const kernelFn = useCallback(
@@ -330,6 +355,33 @@ export default function SVRVisualizer() {
       <SimHeader
         title="SVR: Visualizing the Regression Kernel"
         subtitle="Understanding epsilon-insensitive regression with kernels."
+        isDirty={isDirty}
+        onReset={() => {
+          resetSim();
+          alphasRef.current = new Array(pointsRef.current.length).fill(0);
+          biasRef.current = 0;
+          ensureRunning();
+        }}
+        onExport={() =>
+          exportCanvasSnapshot({
+            canvas: canvasRef.current,
+            title: "Support Vector Regression",
+            filename: "svr",
+            colors,
+            params: [
+              { label: "kernel", value: kernel },
+              ...(kernel === "rbf" ? [{ label: "γ", value: gamma }] : []),
+              ...(kernel === "poly"
+                ? [
+                    { label: "degree", value: degree },
+                    { label: "coeff", value: coeff },
+                  ]
+                : []),
+              { label: "ε", value: epsilon },
+              { label: "C", value: C },
+            ],
+          })
+        }
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">

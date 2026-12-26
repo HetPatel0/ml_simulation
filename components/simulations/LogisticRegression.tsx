@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -12,9 +12,22 @@ import SimHeader from "./sim-header";
 import { Slider } from "@/components/ui/slider";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
 import { useSimColors } from "@/lib/sim-theme";
+import { exportCanvasSnapshot } from "@/lib/sim-export";
+import { numberParam, useSimState } from "@/lib/hooks/use-sim-state";
+
+const SIM_SCHEMA = {
+  hours: numberParam(5.0, { min: 0, max: 10, decimals: 1 }),
+};
 
 export default function LogisticRegression() {
-  const [hours, setHours] = useState(5.0);
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const { hours } = sim;
+  const setHours = (v: number) => setSim("hours", v);
   const { containerRef, canvasRef, size } = useResponsiveCanvas({
     maxWidth: 500,
     aspectRatio: 10 / 3,
@@ -95,6 +108,21 @@ export default function LogisticRegression() {
       <SimHeader
         title="Logistic Regression"
         subtitle="An interactive visualization of binary classification and decision boundaries"
+        isDirty={isDirty}
+        onReset={resetSim}
+        onExport={() =>
+          exportCanvasSnapshot({
+            canvas: canvasRef.current,
+            title: "Logistic Regression",
+            filename: "logistic-regression",
+            colors: simColors,
+            params: [
+              { label: "hours", value: hours.toFixed(1) },
+              { label: "P(pass)", value: `${probPercent}%` },
+              { label: "class", value: isPass ? "Pass" : "Fail" },
+            ],
+          })
+        }
       />
 
       <Card className="max-w-5xl w-full">

@@ -6,18 +6,32 @@ import { Card, CardContent } from "@/components/ui/card";
 import SimHeader from "./sim-header";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
 import { useSimColors, canvasPoint } from "@/lib/sim-theme";
+import { exportCanvasSnapshot } from "@/lib/sim-export";
+import { pointListParam, useSimState } from "@/lib/hooks/use-sim-state";
 
 interface Point {
   x: number;
   y: number;
 }
 
+const SIM_SCHEMA = {
+  points: pointListParam([], { min: 0, max: 1200, decimals: 0, maxPoints: 50 }),
+};
+
 export default function LeastSquares() {
   const { containerRef, canvasRef, size } = useResponsiveCanvas({
     maxWidth: 700,
     aspectRatio: 7 / 4,
   });
-  const [points, setPoints] = useState<Point[]>([]);
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const points = sim.points;
+  const setPoints = (v: Point[] | ((prev: Point[]) => Point[])) =>
+    setSim("points", v);
   const [stats, setStats] = useState({ m: 0, b: 0, r: 0 });
 
   const width = size.width;
@@ -176,6 +190,22 @@ export default function LeastSquares() {
       <SimHeader
         title={" Ordinary Least Squares"}
         subtitle={" Interactive Linear Regression Demo"}
+        isDirty={isDirty}
+        onReset={resetSim}
+        onExport={() =>
+          exportCanvasSnapshot({
+            canvas: canvasRef.current,
+            title: "Ordinary Least Squares",
+            filename: "least-squares",
+            colors,
+            params: [
+              { label: "points", value: points.length },
+              { label: "m", value: stats.m.toFixed(3) },
+              { label: "b", value: stats.b.toFixed(2) },
+              { label: "r", value: stats.r.toFixed(3) },
+            ],
+          })
+        }
       />
       {/* Stats Panel */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">

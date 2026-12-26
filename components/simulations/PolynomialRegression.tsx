@@ -13,6 +13,12 @@ import SimHeader from "./sim-header";
 import { Slider } from "@/components/ui/slider";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
 import { useSimColors, canvasPoint } from "@/lib/sim-theme";
+import { exportCanvasSnapshot } from "@/lib/sim-export";
+import {
+  numberParam,
+  pointListParam,
+  useSimState,
+} from "@/lib/hooks/use-sim-state";
 
 const scale = 2.5;
 
@@ -21,14 +27,38 @@ interface Point {
   y: number;
 }
 
+const DEFAULT_POINTS: Point[] = Array.from({ length: 9 }, (_, i) => {
+  const x = Math.round((-0.8 + i * 0.2) * 100) / 100;
+  return { x, y: Math.round(Math.sin(x * 3) * 0.5 * 100) / 100 };
+});
+
+const SIM_SCHEMA = {
+  points: pointListParam(DEFAULT_POINTS, {
+    min: -1.5,
+    max: 1.5,
+    decimals: 2,
+    maxPoints: 40,
+  }),
+  degree: numberParam(3, { min: 1, max: 10, int: true }),
+};
+
 export default function PolynomialRegression() {
   const { containerRef, canvasRef, size } = useResponsiveCanvas({
     maxWidth: 800,
     aspectRatio: 16 / 9,
   });
 
-  const [points, setPoints] = useState<Point[]>([]);
-  const [degree, setDegree] = useState(3);
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const { points, degree } = sim;
+  const setPoints = (v: Point[] | ((prev: Point[]) => Point[])) =>
+    setSim("points", v);
+  const setDegree = (v: number | ((prev: number) => number)) =>
+    setSim("degree", v);
   const [coeffs, setCoeffs] = useState<number[]>([]);
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const colors = useSimColors();
@@ -243,19 +273,8 @@ export default function PolynomialRegression() {
   };
 
   const reset = () => {
-    setPoints(
-      Array.from({ length: 9 }, (_, i) => {
-        const x = -0.8 + i * 0.2;
-        return { x, y: Math.sin(x * 3) * 0.5 };
-      }),
-    );
-    setDegree(3);
+    resetSim();
   };
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!points.length) reset();
-  }, [points.length]);
 
   /* -------------------- UI -------------------- */
   return (
@@ -268,6 +287,20 @@ export default function PolynomialRegression() {
         title={"Polynomial Curve Fitting"}
         subtitle={
           "How Polynomial Degrees Work and how it find perfect curve to fit accordingly "
+        }
+        isDirty={isDirty}
+        onReset={resetSim}
+        onExport={() =>
+          exportCanvasSnapshot({
+            canvas: canvasRef.current,
+            title: "Polynomial Curve Fitting",
+            filename: "polynomial-regression",
+            colors,
+            params: [
+              { label: "degree", value: degree },
+              { label: "points", value: points.length },
+            ],
+          })
         }
       />
       <Card className="my-10">

@@ -12,14 +12,35 @@ import {
 import SimHeader from "@/components/simulations/sim-header";
 import { useResponsiveCanvas } from "@/lib/use-responsive-canvas";
 import { useSimColors } from "@/lib/sim-theme";
+import { exportCanvasSnapshot } from "@/lib/sim-export";
+import { numberParam, useSimState } from "@/lib/hooks/use-sim-state";
+
+const SIM_SCHEMA = {
+  start: numberParam(-4, { min: -5, max: 5, decimals: 2 }),
+  lr: numberParam(0.1, { min: 0.01, max: 1.1, decimals: 3 }),
+};
 
 export default function GradientDescent() {
-  const [currentX, setCurrentX] = useState(-4);
-  const [startPos, setStartPos] = useState(-4);
-  const [learningRate, setLearningRate] = useState(0.1);
+  const {
+    state: sim,
+    set: setSim,
+    reset: resetSim,
+    isDirty,
+  } = useSimState(SIM_SCHEMA);
+  const { start: startPos, lr: learningRate } = sim;
+  const setStartPos = (v: number) => setSim("start", v);
+  const setLearningRate = (v: number) => setSim("lr", v);
+  const [currentX, setCurrentX] = useState(startPos);
   const [iteration, setIteration] = useState(0);
   const [history, setHistory] = useState<number[]>([]);
   const [isRunning, setIsRunning] = useState(false);
+
+  // Sync current position when start position hydrates from URL or changes while idle.
+  useEffect(() => {
+    if (!isRunning && iteration === 0) {
+      setCurrentX(startPos);
+    }
+  }, [startPos, isRunning, iteration]);
 
   const { containerRef, canvasRef, size } = useResponsiveCanvas({
     maxWidth: 700,
@@ -157,6 +178,28 @@ export default function GradientDescent() {
         subtitle=<>
           Visualize how gradient descent optimization finds the minimum
         </>
+        isDirty={isDirty}
+        onReset={() => {
+          setIsRunning(false);
+          resetSim();
+          setCurrentX(-4);
+          setIteration(0);
+          setHistory([]);
+        }}
+        onExport={() =>
+          exportCanvasSnapshot({
+            canvas: canvasRef.current,
+            title: "Gradient Descent",
+            filename: "gradient-descent",
+            colors: simColors,
+            params: [
+              { label: "start", value: startPos },
+              { label: "lr", value: learningRate },
+              { label: "step", value: iteration },
+              { label: "x", value: currentX.toFixed(3) },
+            ],
+          })
+        }
       />
 
       <div className="flex flex-col gap-6 lg:flex-row">
