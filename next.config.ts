@@ -22,7 +22,6 @@ const nextConfig: NextConfig = {
     turbopackRustReactCompiler: true,
     optimizePackageImports: [
       "lucide-react",
-      "framer-motion",
       "@radix-ui/react-label",
       "@radix-ui/react-select",
       "@radix-ui/react-separator",
